@@ -18,6 +18,78 @@
             }
           },
           {
+            "id": "f10511f530b72722",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Pod istom zvijezdom - Wislawa Szymborska.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Pod istom zvijezdom - Wislawa Szymborska"
+            }
+          },
+          {
+            "id": "9d0135b44a235355",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Digital coast.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Digital coast"
+            }
+          },
+          {
+            "id": "f744ed8c80f94bd4",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Bertrand Russell, What I Believe.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Bertrand Russell, What I Believe"
+            }
+          },
+          {
             "id": "01662ed781f8e691",
             "type": "leaf",
             "state": {
@@ -47,7 +119,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Adam Zagajevski  – Razgovor sa Fridrihom Ničeom.md",
+                "file": "Donald Barthelme - Overnight to Many Distant Cities.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -62,11 +134,10 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Adam Zagajevski  – Razgovor sa Fridrihom Ničeom"
+              "title": "Donald Barthelme - Overnight to Many Distant Cities"
             }
           }
-        ],
-        "currentTab": 2
+        ]
       }
     ],
     "direction": "vertical"
@@ -100,7 +171,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "tag:#cat",
+                "query": "dona",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -179,9 +250,9 @@
               "type": "tag",
               "state": {
                 "sortOrder": "frequency",
-                "useHierarchy": true,
+                "useHierarchy": false,
                 "showSearch": true,
-                "searchQuery": "raz"
+                "searchQuery": ""
               },
               "icon": "lucide-tags",
               "title": "Tags"
@@ -217,7 +288,7 @@
             }
           }
         ],
-        "currentTab": 2
+        "currentTab": 3
       }
     ],
     "direction": "horizontal",
@@ -234,10 +305,16 @@
       "bases:Create new base": false
     }
   },
-  "active": "9bbc4f268fe3ba5c",
+  "active": "2d8c7df96dc3f8a9",
   "lastOpenFiles": [
-    "ОБМАНЕ Л' ТЕ ЖИВОТ КАДА.md",
+    "Bertrand Russell, What I Believe.md",
+    "Digital coast.md",
+    "images/Pasted image 20261122161533.png",
+    "Pod istom zvijezdom - Wislawa Szymborska.md",
+    "Točak - William Butler Yeats.md",
+    "Donald Barthelme - Overnight to Many Distant Cities.md",
     "Adam Zagajevski  – Razgovor sa Fridrihom Ničeom.md",
+    "ОБМАНЕ Л' ТЕ ЖИВОТ КАДА.md",
     "Alder's Razor.md",
     "Predugo sam pripadao samoći.md",
     "Zabranjeno je.md",
@@ -257,11 +334,6 @@
     "Ono što je bilo lepo.md",
     "Napustiti sve obaveze.md",
     "Candide.md",
-    "I find it wholesome to be alone the greater part of the time.md",
-    "\"Cold\" by Remedios Varo, 1948.md",
-    "\"Take care of the beauty of the earth\", Soviet poster (1983).md",
-    "Gustave Doré , The Great Flood.md",
-    "What you laugh at.md",
     "images/Pasted image 20261121095023.png",
     "images/Pasted image 20261121094953.png",
     "images/Pasted image 20261121094855.png",
@@ -271,7 +343,6 @@
     "images/Pasted image 20261107100631.png",
     "images/Pasted image 20261107100516.png",
     "images/Pasted image 20261107100435.png",
-    "images/Pasted image 20261107100402.png",
     "Comfort Canvas.canvas",
     "images",
     "vault_graph.html",

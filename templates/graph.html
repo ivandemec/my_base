@@ -103,50 +103,42 @@
         }
         #graph-type:focus, #arc-order:focus, #pack-order:focus, #tree-order:focus, #radial-order:focus, #sunburst-order:focus, #treemap-tiling:focus { border-color: #4caf50; }
         #arc-order[hidden], #pack-order[hidden], #tree-order[hidden], #radial-order[hidden], #sunburst-order[hidden], #treemap-tiling[hidden] { display: none; }
-        #theme-toggle, #colors-toggle, #force-controls-toggle {
+        #theme-toggle, #toolbar-toggle {
             background: var(--input-bg); border: 1px solid var(--input-border); color: var(--fg);
             padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 1;
         }
-        #theme-toggle:hover, #colors-toggle:hover, #force-controls-toggle:hover { border-color: #4caf50; }
-        #force-controls-toggle[hidden] { display: none; }
-
-        #force-controls-panel {
-            position: fixed; top: 52px; right: 16px; z-index: 25; display: none;
-            background: var(--panel); color: var(--fg); border: 1px solid var(--border);
-            border-radius: 8px; box-shadow: var(--shadow); padding: 12px 14px; font-size: 13px;
-        }
-        #force-controls-panel.visible { display: block; }
-        #colors-panel {
+        #theme-toggle:hover, #toolbar-toggle:hover { border-color: #4caf50; }
+        #toolbar {
             position: fixed; top: 46px; right: 0; bottom: 0; z-index: 25;
             width: min(340px, 92vw); display: flex; flex-direction: column;
             background: var(--panel); color: var(--fg); border-left: 1px solid var(--border);
-            box-shadow: var(--shadow); transform: translateX(100%);
-            transition: transform .2s ease; visibility: hidden;
+            box-shadow: var(--shadow); overflow-y: auto;
         }
-        #colors-panel.visible { transform: translateX(0); visibility: visible; }
-        .colors-header {
+        #toolbar[hidden] { display: none; }
+        .toolbar-header {
             display: flex; align-items: center; gap: 10px; padding: 14px 16px;
             border-bottom: 1px solid var(--border);
         }
-        .colors-header h2 { flex: 1; margin: 0; font-size: 15px; }
-        #colors-close, .color-reset {
+        .toolbar-header h2 { flex: 1; margin: 0; font-size: 15px; }
+        #toolbar h3.toolbar-section-title { margin: 12px 16px 0; font-size: 14px; }
+        #toolbar-close, .color-reset {
             border: 0; background: transparent; color: var(--muted); cursor: pointer;
         }
-        #colors-close { width: 30px; height: 30px; font-size: 20px; }
-        #colors-close:hover, .color-reset:hover { color: var(--fg); }
+        #toolbar-close { width: 30px; height: 30px; font-size: 20px; }
+        #toolbar-close:hover, .color-reset:hover { color: var(--fg); }
         #colors-filter {
             margin: 12px 16px 6px; padding: 7px 9px; color: var(--fg);
             background: var(--input-bg); border: 1px solid var(--input-border);
             border-radius: 6px; outline: none;
         }
         #colors-filter:focus { border-color: #4caf50; }
-        #colors-list { flex: 1; overflow-y: auto; padding: 4px 16px 16px; }
+        #colors-list { flex: 1; min-height: 80px; overflow-y: auto; padding: 4px 16px 16px; }
         .color-section h3 {
             position: sticky; top: 0; z-index: 1; margin: 10px 0 4px; padding: 7px 0;
             background: var(--panel); color: var(--muted); font-size: 11px;
             text-transform: uppercase; font-weight: 600;
         }
-        .color-row {
+        .color-row:not([hidden]) {
             display: grid; grid-template-columns: minmax(0, 1fr) 36px 26px;
             align-items: center; gap: 8px; min-height: 34px;
         }
@@ -161,12 +153,11 @@
             cursor: pointer; font-size: 12px;
         }
         #colors-reset:hover { border-color: #4caf50; }
-        #force-controls-panel { width: 250px; }
+        #force-controls-panel { padding-bottom: 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
         #force-controls-panel .force-control {
             display: grid; grid-template-columns: 92px 1fr 38px; align-items: center;
-            gap: 8px; margin-bottom: 12px;
+            gap: 8px; margin: 12px 16px 0;
         }
-        #force-controls-panel .force-control:last-child { margin-bottom: 0; }
         #force-controls-panel input[type="range"] { width: 100%; accent-color: #4caf50; }
         #force-controls-panel output { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
 
@@ -191,11 +182,11 @@
             #topbar h1, #vault-form, #new-note { order: 1; }
             #vault-form { flex: 1; min-width: auto; }
             #vault-path { display: none; }
-            #graph-type, #arc-order, #pack-order, #tree-order, #radial-order, #sunburst-order, #treemap-tiling, #search, #force-controls-toggle, #colors-toggle, #theme-toggle { order: 2; }
+            #graph-type, #arc-order, #pack-order, #tree-order, #radial-order, #sunburst-order, #treemap-tiling, #search, #toolbar-toggle, #theme-toggle { order: 2; }
             #graph-type { flex: 0 0 155px; min-width: 0; }
             #arc-order, #pack-order, #tree-order, #radial-order, #sunburst-order, #treemap-tiling { flex: 0 0 105px; min-width: 0; }
             #search { flex: 1; min-width: 70px; width: auto; margin-left: 0; }
-            #colors-panel { top: 86px; }
+            #toolbar { top: 86px; }
             #search-panel { top: 86px; }
         }
     </style>
@@ -253,25 +244,26 @@
         </select>
         <input id="search" type="search" placeholder="Search notes…" autocomplete="off"
                aria-label="Search note titles and text" aria-controls="search-panel" aria-expanded="false">
-        <button id="force-controls-toggle" type="button" title="Adjust graph forces" aria-label="Adjust graph forces">⚙</button>
-        <button id="colors-toggle" type="button" title="Change node colors" aria-label="Change node colors">🎨</button>
+        <button id="toolbar-toggle" type="button" aria-controls="toolbar" aria-expanded="true">Toolbar</button>
         <button id="theme-toggle" type="button" title="Toggle light/dark theme" aria-label="Toggle theme"></button>
     </div>
     <aside id="search-panel" aria-label="Search results" inert>
         <div class="search-results-header" id="search-summary"></div>
         <div id="search-results"></div>
     </aside>
-    <div id="force-controls-panel">
-        <div class="force-control"><label for="force-center">Center force</label><input id="force-center" type="range" min="0" max="0.2" step="0.01"><output for="force-center"></output></div>
-        <div class="force-control"><label for="force-repel">Repel force</label><input id="force-repel" type="range" min="0" max="1000" step="10"><output for="force-repel"></output></div>
-        <div class="force-control"><label for="force-link">Link force</label><input id="force-link" type="range" min="0" max="2" step="0.05"><output for="force-link"></output></div>
-        <div class="force-control"><label for="force-distance">Link distance</label><input id="force-distance" type="range" min="20" max="300" step="5"><output for="force-distance"></output></div>
-    </div>
-    <aside id="colors-panel" aria-label="Node colors" inert>
-        <div class="colors-header">
-            <h2>Node colors</h2>
-            <button id="colors-close" type="button" title="Close color sidebar" aria-label="Close color sidebar">×</button>
+    <aside id="toolbar" aria-labelledby="toolbar-title">
+        <div class="toolbar-header">
+            <h2 id="toolbar-title">Toolbar</h2>
+            <button id="toolbar-close" type="button" aria-label="Close Toolbar">×</button>
         </div>
+        <section id="force-controls-panel" hidden>
+            <h3 class="toolbar-section-title">Graph forces</h3>
+            <div class="force-control"><label for="force-center">Center force</label><input id="force-center" type="range" min="0" max="0.2" step="0.01"><output for="force-center"></output></div>
+            <div class="force-control"><label for="force-repel">Repel force</label><input id="force-repel" type="range" min="0" max="1000" step="10"><output for="force-repel"></output></div>
+            <div class="force-control"><label for="force-link">Link force</label><input id="force-link" type="range" min="0" max="2" step="0.05"><output for="force-link"></output></div>
+            <div class="force-control"><label for="force-distance">Link distance</label><input id="force-distance" type="range" min="20" max="300" step="5"><output for="force-distance"></output></div>
+        </section>
+        <h3 class="toolbar-section-title">Node colors</h3>
         <input id="colors-filter" type="search" placeholder="Filter topics and tags" autocomplete="off">
         <div id="colors-list"></div>
         <button id="colors-reset" type="button">Reset all colors</button>
@@ -359,7 +351,6 @@
         var graphType = localStorage.getItem("vault-graph-type") || "force";
         var graphTypeSelect = document.getElementById("graph-type");
         var forceControlsPanel = document.getElementById("force-controls-panel");
-        var forceControlsToggle = document.getElementById("force-controls-toggle");
         var arcOrder = localStorage.getItem("vault-arc-order") || "topic";
         var arcOrderSelect = document.getElementById("arc-order");
         var packOrder = localStorage.getItem("vault-pack-order") || "topic";
@@ -410,8 +401,7 @@
             radialOrderSelect.hidden = !radial;
             sunburstOrderSelect.hidden = !sunburst;
             treemapTilingSelect.hidden = !treemap;
-            forceControlsToggle.hidden = !forceControlsAvailable;
-            if (!forceControlsAvailable) forceControlsPanel.classList.remove("visible");
+            forceControlsPanel.hidden = !forceControlsAvailable;
             document.body.classList.toggle("arc-mode", arc);
             document.body.classList.toggle("tree-mode", tree);
             svg.call(zoom.transform, d3.zoomIdentity);
@@ -586,14 +576,6 @@
             });
         });
 
-        forceControlsToggle.addEventListener("click", function (e) {
-            e.stopPropagation();
-            setColorsPanel(false);
-            forceControlsPanel.classList.toggle("visible");
-        });
-        forceControlsPanel.addEventListener("click", function (e) { e.stopPropagation(); });
-        document.addEventListener("click", function () { forceControlsPanel.classList.remove("visible"); });
-
         function dragstarted(d) {
             if (LAYOUT_TYPES.includes(graphType)) return;
             if (!d3.event.active) simulation.alphaTarget(0.3).restart();
@@ -695,10 +677,13 @@
                 if (d.source.id === hovered.id) connected.add(d.target.id);
                 if (d.target.id === hovered.id) connected.add(d.source.id);
             });
-            link
-                .attr("stroke", d => d.source.id === hovered.id || d.target.id === hovered.id ? "#000" : null)
-                .attr("stroke-opacity", d => d.source.id === hovered.id || d.target.id === hovered.id ? 1 : 0.04)
-                .attr("stroke-width", d => d.source.id === hovered.id || d.target.id === hovered.id ? 2 : 1);
+            emphasizeNodes(connected, d => d.source.id === hovered.id || d.target.id === hovered.id);
+        }
+
+        function emphasizeNodes(connected, matchLink) {
+            link.attr("stroke", d => matchLink(d) ? "#000" : null)
+                .attr("stroke-opacity", d => matchLink(d) ? 1 : 0.04)
+                .attr("stroke-width", d => matchLink(d) ? 2 : 1);
             node.attr("opacity", d => connected.has(d.id) ? 1 : 0.12);
             text.attr("opacity", d => connected.has(d.id) ? 1 : 0.08);
         }
@@ -717,8 +702,7 @@
         function nodeOut() {
             if (["circle", "rect"].includes(this.tagName.toLowerCase())) d3.select(this).attr("stroke", null);
             if (["force", "disjoint", "arc"].includes(graphType)) {
-                link.attr("stroke", null).attr("stroke-opacity", null).attr("stroke-width", null);
-                applySearchHighlight();
+                clearGraphHighlight();
             }
             hoverToken++;
             previewEl.classList.remove("visible");
@@ -731,6 +715,11 @@
         var searchResults = document.getElementById("search-results");
         var searchTimer;
         var searchToken = 0;
+
+        function clearGraphHighlight() {
+            link.attr("stroke", null).attr("stroke-opacity", null).attr("stroke-width", null);
+            applySearchHighlight();
+        }
 
         function applySearchHighlight() {
             var q = search.value.trim().toLowerCase();
@@ -831,8 +820,8 @@
         search.addEventListener("input", searchNoteText);
 
         // ---- Node color pickers ----
-        var colorsPanel = document.getElementById("colors-panel");
-        var colorsToggle = document.getElementById("colors-toggle");
+        var toolbar = document.getElementById("toolbar");
+        var toolbarToggle = document.getElementById("toolbar-toggle");
         var colorsList = document.getElementById("colors-list");
         var colorsFilter = document.getElementById("colors-filter");
 
@@ -849,6 +838,23 @@
             localStorage.setItem("vault-node-colors", JSON.stringify(userNodeColors));
         }
 
+        function highlightColorGroup(item) {
+            var isTag = item.type === "tag";
+            var anchorId = isTag ? item.id : item.label.toLowerCase().replace(/\.md$/, "") + ".md";
+            var related = new Set([anchorId]);
+            nodes.forEach(function (d) {
+                if (d.type !== "note") return;
+                if (isTag ? d.tags.includes(item.id.slice(1)) : d.topics.some(t => topicColorKey(t) === item.id)) {
+                    related.add(d.id);
+                }
+            });
+            emphasizeNodes(related, d => (d.source.id === anchorId || d.target.id === anchorId)
+                && related.has(d.source.id) && related.has(d.target.id));
+            [packLeaf, treemapLeaf, treeLeaf, radialLeaf, sunburstArc].forEach(function (selection) {
+                selection.attr("opacity", d => d.data.node && related.has(d.data.node.id) ? 1 : 0.12);
+            });
+        }
+
         function createColorSection(items, title) {
             var section = document.createElement("section");
             section.className = "color-section";
@@ -860,6 +866,8 @@
                 var row = document.createElement("div");
                 row.className = "color-row";
                 row.dataset.label = item.label.toLowerCase();
+                row.addEventListener("mouseenter", () => highlightColorGroup(item));
+                row.addEventListener("mouseleave", clearGraphHighlight);
                 var name = document.createElement("span");
                 name.textContent = item.label;
                 name.title = item.label;
@@ -914,7 +922,7 @@
         colorsFilter.addEventListener("input", function () {
             var query = this.value.trim().toLowerCase();
             colorsList.querySelectorAll(".color-row").forEach(function (row) {
-                row.hidden = query && !row.dataset.label.includes(query);
+                row.hidden = !row.dataset.label.includes(query);
             });
         });
 
@@ -927,19 +935,17 @@
             applyColors();
         });
 
-        function setColorsPanel(open) {
-            colorsPanel.classList.toggle("visible", open);
-            colorsPanel.inert = !open;
-            colorsToggle.setAttribute("aria-expanded", String(open));
+        function setToolbarOpen(open) {
+            toolbar.hidden = !open;
+            toolbarToggle.setAttribute("aria-expanded", String(open));
         }
 
-        colorsToggle.addEventListener("click", function (e) {
-            e.stopPropagation();
-            forceControlsPanel.classList.remove("visible");
-            setColorsPanel(!colorsPanel.classList.contains("visible"));
+        toolbarToggle.addEventListener("click", function () {
+            setToolbarOpen(toolbar.hidden);
         });
-        document.getElementById("colors-close").addEventListener("click", function () {
-            setColorsPanel(false);
+        document.getElementById("toolbar-close").addEventListener("click", function () {
+            setToolbarOpen(false);
+            toolbarToggle.focus();
         });
 
         applyColors();

@@ -26,6 +26,11 @@ rendering.
 A Flask app that serves your vault as a browsable wiki:
 
 - The landing page (`/`) renders the interactive D3 graph.
+- The **Toolbar** sidebar opens by default with topic and tag color pickers. Type
+  in **Filter topics and tags** to narrow both lists as you type. Hover over a
+  topic or tag to highlight its related notes in the graph. In
+  the two force-directed layouts, it also shows graph force sliders. Use the
+  **Toolbar** button to hide or reopen it.
 - Hovering a node shows a live preview of the note.
 - Clicking a node opens the note (`/note/<id>`) with its Markdown rendered,
   including fenced code, tables, footnotes and internal `[[wikilinks]]` rewritten
