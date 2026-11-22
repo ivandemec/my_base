@@ -1,6 +1,6 @@
 ---
 tags:
-  - cat
+  - Borges
 Topics: "[[A humorous perspective on life]]"
 updated: Date & time
 ---

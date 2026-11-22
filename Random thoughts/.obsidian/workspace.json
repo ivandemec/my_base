@@ -11,33 +11,19 @@
             "id": "736334450ba11815",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Alder's Razor.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": true,
-                "backlinkOpts": {
-                  "collapseAll": false,
-                  "extraContext": false,
-                  "sortOrder": "alphabetical",
-                  "showSearch": false,
-                  "searchQuery": "",
-                  "backlinkCollapsed": false,
-                  "unlinkedCollapsed": true
-                }
-              },
-              "icon": "lucide-file",
-              "title": "Alder's Razor"
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
             }
           },
           {
-            "id": "adc619a12d8fb494",
+            "id": "01662ed781f8e691",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Bez poznavanja sebe, nema mira.md",
+                "file": "ОБМАНЕ Л' ТЕ ЖИВОТ КАДА.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -52,16 +38,16 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Bez poznavanja sebe, nema mira"
+              "title": "ОБМАНЕ Л' ТЕ ЖИВОТ КАДА"
             }
           },
           {
-            "id": "c5d5b4f714878da8",
+            "id": "9bbc4f268fe3ba5c",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "All of spiritual science can be developed from Goethe.md",
+                "file": "Adam Zagajevski  – Razgovor sa Fridrihom Ničeom.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -76,35 +62,11 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "All of spiritual science can be developed from Goethe"
-            }
-          },
-          {
-            "id": "17f66f5bfd8c5d01",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Frank Craig - detail from Goblin Market, 1911.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": true,
-                "backlinkOpts": {
-                  "collapseAll": false,
-                  "extraContext": false,
-                  "sortOrder": "alphabetical",
-                  "showSearch": false,
-                  "searchQuery": "",
-                  "backlinkCollapsed": false,
-                  "unlinkedCollapsed": true
-                }
-              },
-              "icon": "lucide-file",
-              "title": "Frank Craig - detail from Goblin Market, 1911"
+              "title": "Adam Zagajevski  – Razgovor sa Fridrihom Ničeom"
             }
           }
         ],
-        "currentTab": 3
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -138,7 +100,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "jan ",
+                "query": "tag:#cat",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -167,8 +129,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "right": {
     "id": "4fa2432a00853e77",
@@ -273,45 +234,45 @@
       "bases:Create new base": false
     }
   },
-  "active": "17f66f5bfd8c5d01",
+  "active": "9bbc4f268fe3ba5c",
   "lastOpenFiles": [
-    "images/Pasted image 20261107102038.png",
-    "All of spiritual science can be developed from Goethe.md",
-    "Frank Craig - detail from Goblin Market, 1911.md",
-    "Bez poznavanja sebe, nema mira.md",
+    "ОБМАНЕ Л' ТЕ ЖИВОТ КАДА.md",
+    "Adam Zagajevski  – Razgovor sa Fridrihom Ničeom.md",
     "Alder's Razor.md",
-    "Jan Toorop.md",
-    "How certain occult streams can divert mankind from evolution.md",
-    "Remedios Varo • Forest, 1956.md",
-    "Wilhelm Steuerwaldt - A View of Snow-Covered Ruins (1854).md",
-    "Tajna večera.md",
-    "Most people are other people.md",
-    "Никада се ништа не понавља у историји људских бића.md",
-    "Omnipotent 2.md",
-    "Omnipotent.md",
-    "Трагедија већине добрих људи.md",
+    "Predugo sam pripadao samoći.md",
+    "Zabranjeno je.md",
+    "Ako čovek psuje.md",
+    "Sve mora biti urađeno danas..md",
+    "I opet jesen.md",
+    "Live in each  season as it passes.md",
+    "Borges, The South.md",
+    "Učim da pročistim  svoju moć viđenja.md",
+    "6 Brutal Critiques from Jorge Luis Borges.md",
+    "Постоје два цинизма.md",
+    "Philosophy is a battle against the bewitchment of our intelligence by means of language.md",
+    "In this the task and mighty labor lies.md",
+    "Authority is the negation of freedom.md",
+    "ДВЕ ТЕМЕ.md",
+    "пусти рђи на се.md",
+    "Ono što je bilo lepo.md",
+    "Napustiti sve obaveze.md",
+    "Candide.md",
+    "I find it wholesome to be alone the greater part of the time.md",
+    "\"Cold\" by Remedios Varo, 1948.md",
+    "\"Take care of the beauty of the earth\", Soviet poster (1983).md",
+    "Gustave Doré , The Great Flood.md",
+    "What you laugh at.md",
+    "images/Pasted image 20261121095023.png",
+    "images/Pasted image 20261121094953.png",
+    "images/Pasted image 20261121094855.png",
+    "images/Pasted image 20261121094828.png",
+    "images/Pasted image 20261108092209.png",
+    "images/Pasted image 20261107102038.png",
     "images/Pasted image 20261107100631.png",
     "images/Pasted image 20261107100516.png",
     "images/Pasted image 20261107100435.png",
     "images/Pasted image 20261107100402.png",
-    "If the future gave us no hope for anything.md",
-    "Bring Out Your Dead.md",
-    "images/Pasted image 20261107100253.png",
-    "Silence.md",
-    "Every man is a creature of the age in which he lives.md",
-    "Cruel men believe in a cruel God.md",
-    "Sada je započelo novo razdoblje ljubavi.md",
-    "Svaka delatnost je prodor u svet duha.md",
-    "Reproduction.md",
-    "What we consider real is also imagined.md",
-    "I say there is no God.md",
-    "Moebius.md",
-    "images/Pasted image 20261107095016.png",
-    "images/Pasted image 20261107094352.png",
-    "images/Pasted image 20261107092821.png",
-    "images/Pasted image 20261107092154.png",
     "Comfort Canvas.canvas",
-    "images/Pasted image 20261011172137.png",
     "images",
     "vault_graph.html",
     "Clippings",

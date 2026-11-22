@@ -27,6 +27,13 @@
         "a": 1,
         "rgb": 11392604
       }
+    },
+    {
+      "query": "tag:#poetry  ",
+      "color": {
+        "a": 1,
+        "rgb": 16658285
+      }
     }
   ],
   "collapse-display": true,
@@ -35,10 +42,10 @@
   "nodeSizeMultiplier": 1.10333562924333,
   "lineSizeMultiplier": 0.90324707271475,
   "collapse-forces": false,
-  "centerStrength": 0.523565876217652,
+  "centerStrength": 0.406277673915183,
   "repelStrength": 9.33779395847683,
   "linkStrength": 1,
   "linkDistance": 326,
-  "scale": 0.24770391364965244,
+  "scale": 0.1651359424331016,
   "close": false
 }
