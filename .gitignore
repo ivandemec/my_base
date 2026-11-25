@@ -21,3 +21,6 @@ ENV/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local vault
+/Random thoughts/
