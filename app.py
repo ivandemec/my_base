@@ -12,9 +12,10 @@ import platform
 import re
 import subprocess
 from collections import defaultdict
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import markdown
+import nh3
 from flask import (Flask, abort, jsonify, redirect, render_template, request,
                    send_file, url_for)
 from werkzeug.utils import secure_filename
@@ -35,6 +36,39 @@ IMAGE_SIGNATURES = {
     '.png': (b'\x89PNG\r\n\x1a\n',),
     '.webp': (b'RIFF',),
 }
+
+# Rendered note HTML is sanitized against this allowlist before it reaches
+# the browser, so raw HTML or javascript: URLs in a note cannot run script.
+ALLOWED_HTML_TAGS = {
+    'a', 'blockquote', 'br', 'code', 'del', 'div', 'em', 'h1', 'h2', 'h3',
+    'h4', 'h5', 'h6', 'hr', 'img', 'li', 'ol', 'p', 'pre', 'span', 'strong',
+    'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul',
+}
+ALLOWED_HTML_ATTRIBUTES = {
+    'a': {'class', 'href', 'id', 'title'},
+    'code': {'class'},
+    'div': {'class'},
+    'img': {'alt', 'src', 'title'},
+    'li': {'id'},
+    'span': {'class'},
+    'sup': {'id'},
+    'td': {'align'},
+    'th': {'align'},
+}
+ALLOWED_URL_SCHEMES = {'http', 'https', 'mailto'}
+LOCAL_HOSTNAMES = {'127.0.0.1', 'localhost', '::1'}
+
+
+@app.before_request
+def guard_host_and_origin():
+    # The vault is served only on loopback; rejecting other Host headers
+    # blocks DNS-rebinding, and the Origin/Referer check blocks CSRF.
+    if urlsplit('//' + request.host).hostname not in LOCAL_HOSTNAMES:
+        abort(400)
+    if request.method not in ('GET', 'HEAD', 'OPTIONS'):
+        source = request.headers.get('Origin') or request.headers.get('Referer')
+        if not source or urlsplit(source).netloc != request.host:
+            abort(403)
 
 
 def extract_tags(content):
@@ -426,8 +460,15 @@ def render_markdown(content, source_path=None):
         content,
         extensions=['fenced_code', 'tables',
                     'nl2br', 'sane_lists', 'footnotes'],
+        extension_configs={'tables': {'use_align_attribute': True}},
     )
-    return html
+    return nh3.clean(
+        html,
+        tags=ALLOWED_HTML_TAGS,
+        attributes=ALLOWED_HTML_ATTRIBUTES,
+        url_schemes=ALLOWED_URL_SCHEMES,
+        link_rel='noopener noreferrer',
+    )
 
 
 def strip_frontmatter(content):
@@ -540,9 +581,9 @@ def choose_vault_directory(initial_dir):
 def index():
     return render_template(
         'graph.html',
-        nodes=json.dumps(VAULT['nodes']),
-        links=json.dumps(VAULT['edges']),
-        color_groups=json.dumps(VAULT['color_groups']),
+        nodes=VAULT['nodes'],
+        links=VAULT['edges'],
+        color_groups=VAULT['color_groups'],
         vault_dir=VAULT_DIR,
     )
 
@@ -576,8 +617,7 @@ def note(note_id):
     return render_template(
         'note.html', title=title, body=html, note_id=key,
         linked=linked, backlinks=backlinks, tags=tags,
-        local_nodes=json.dumps(local_nodes),
-        local_links=json.dumps(local_links))
+        local_nodes=local_nodes, local_links=local_links)
 
 
 @app.route('/media/<path:asset_path>')
@@ -644,8 +684,7 @@ def tag_view(tag):
     local_nodes, local_links = local_graph_data(tag_id)
     return render_template(
         'tag.html', tag=tag_id, notes=matches,
-        local_nodes=json.dumps(local_nodes),
-        local_links=json.dumps(local_links))
+        local_nodes=local_nodes, local_links=local_links)
 
 
 @app.route('/create', methods=['GET', 'POST'])

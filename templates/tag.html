@@ -104,8 +104,8 @@
         <div class="hint">Click to open →</div>
     </div>
     <script src="https://d3js.org/d3.v5.min.js"></script>
-    <script id="local-nodes-data" type="application/json">{{ local_nodes|safe }}</script>
-    <script id="local-links-data" type="application/json">{{ local_links|safe }}</script>
+    <script id="local-nodes-data" type="application/json">    {{ local_nodes|tojson }}</script>
+        <script id="local-links-data" type="application/json">{{ local_links|tojson }}</script>
     <script>
         var themeToggle = document.getElementById("theme-toggle");
         function syncThemeButton() {

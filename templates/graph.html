@@ -285,9 +285,9 @@
     <script src="{{ url_for('static', filename='radial.js') }}"></script>
     <script src="{{ url_for('static', filename='sunburst.js') }}"></script>
     <script>
-        var nodes = {{ nodes|safe }};
-        var links = {{ links|safe }};
-        var colorGroups = {{ color_groups|safe }};
+        var nodes = {{ nodes|tojson }};
+        var links = {{ links|tojson }};
+        var colorGroups = {{ color_groups|tojson }};
 
         var DEFAULT_COLORS = { note: "#7f7f7f", tag: "#4caf50" };
         var userNodeColors = {};
