@@ -160,6 +160,19 @@
         }
         #force-controls-panel input[type="range"] { width: 100%; accent-color: #4caf50; }
         #force-controls-panel output { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+        #timeline { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+        #timeline .timeline-row { display: flex; align-items: center; gap: 8px; }
+        #timeline h3 { margin: 0 auto 0 0; font-size: 14px; }
+        #timeline-play, #timeline-speed {
+            background: var(--input-bg); color: var(--fg); border: 1px solid var(--input-border);
+            border-radius: 6px; padding: 5px 8px; cursor: pointer;
+        }
+        #timeline-play { min-width: 74px; }
+        #timeline-play:hover, #timeline-speed:hover { border-color: #4caf50; }
+        #timeline :disabled { opacity: 0.5; cursor: default; }
+        #timeline-position { margin: 12px 0 6px; cursor: pointer; }
+        #timeline-output { display: flex; justify-content: space-between; font-size: 12px; }
+        #timeline-date { color: var(--fg); }
 
         #preview {
             position: fixed; max-width: 360px; max-height: 60vh; overflow: hidden;
@@ -257,6 +270,25 @@
             <button id="toolbar-close" type="button" aria-label="Close Toolbar">×</button>
         </div>
         <section id="force-controls-panel" hidden>
+            <section id="timeline" aria-labelledby="timeline-title">
+                <div class="timeline-row">
+                    <h3 id="timeline-title">Timeline</h3>
+                    <button type="button" id="timeline-play">▶ Play</button>
+                    <label for="timeline-speed">Speed</label>
+                    <select id="timeline-speed">
+                        <option value="0.5">0.5×</option>
+                        <option value="1" selected>1×</option>
+                        <option value="2">2×</option>
+                        <option value="4">4×</option>
+                        <option value="8">8×</option>
+                    </select>
+                </div>
+                <input type="range" id="timeline-position" aria-label="Graph time" step="1">
+                <output id="timeline-output" for="timeline-position" aria-live="off">
+                    <span id="timeline-date"></span>
+                    <span id="timeline-count"></span>
+                </output>
+            </section>
             <h3 class="toolbar-section-title">Graph forces</h3>
             <div class="force-control"><label for="force-center">Center force</label><input id="force-center" type="range" min="0" max="0.2" step="0.01"><output for="force-center"></output></div>
             <div class="force-control"><label for="force-repel">Repel force</label><input id="force-repel" type="range" min="0" max="1000" step="10"><output for="force-repel"></output></div>
@@ -278,6 +310,7 @@
     <script src="https://d3js.org/d3.v5.min.js"></script>
     <script src="{{ url_for('static', filename='force.js') }}"></script>
     <script src="{{ url_for('static', filename='disjoint.js') }}"></script>
+    <script src="{{ url_for('static', filename='timeline.js') }}"></script>
     <script src="{{ url_for('static', filename='arc.js') }}"></script>
     <script src="{{ url_for('static', filename='pack.js') }}"></script>
     <script src="{{ url_for('static', filename='treemap.js') }}"></script>
@@ -342,6 +375,7 @@
 
         function customForce(alpha) {
             const cx = width / 2, cy = height / 2, strength = forceSettings.center;
+            const nodes = simulation.nodes();
             for (let i = 0; i < nodes.length; i++) {
                 nodes[i].vx += (cx - nodes[i].x) * strength * alpha;
                 nodes[i].vy += (cy - nodes[i].y) * strength * alpha;
@@ -402,6 +436,7 @@
             sunburstOrderSelect.hidden = !sunburst;
             treemapTilingSelect.hidden = !treemap;
             forceControlsPanel.hidden = !forceControlsAvailable;
+            if (!forceControlsAvailable) resetTimeline();
             document.body.classList.toggle("arc-mode", arc);
             document.body.classList.toggle("tree-mode", tree);
             svg.call(zoom.transform, d3.zoomIdentity);
@@ -481,6 +516,8 @@
             .on("mousemove", nodeMove)
             .on("mouseout", nodeOut)
             .on("click", nodeClick);
+
+        var resetTimeline = setupTimeline();
 
         var packLayer = g.append("g").attr("class", "pack").style("display", "none");
         var packLeaf = packLayer.selectAll("circle.pack-node");
@@ -594,13 +631,14 @@
         function labelCollision() {
             var alpha = 0.5;
             return function () {
+                var nodes = simulation.nodes();
                 for (var i = 0; i < nodes.length; i++) {
                     for (var j = i + 1; j < nodes.length; j++) {
                         var a = nodes[i], b = nodes[j];
                         if (a === b) continue;
                         var dx = a.x - b.x, dy = a.y - b.y;
                         var dist = Math.sqrt(dx * dx + dy * dy), min = 20;
-                        if (dist < min) {
+                        if (dist > 0 && dist < min) {
                             var f = (min - dist) / dist * alpha;
                             var mx = dx * f, my = dy * f;
                             a.x += mx; a.y += my; b.x -= mx; b.y -= my;

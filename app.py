@@ -12,6 +12,7 @@ import platform
 import re
 import subprocess
 from collections import defaultdict
+from datetime import datetime
 from urllib.parse import quote, urlsplit
 
 import markdown
@@ -147,6 +148,24 @@ def extract_topics(content):
     return list(dict.fromkeys(topic for topic in topics if topic))
 
 
+def note_timestamp(content, modified):
+    """Use the frontmatter creation time, or the file's last modification time."""
+    frontmatter = re.match(r'^---\s*\n(.*?)\n---', content, re.DOTALL)
+    if frontmatter:
+        created = re.search(
+            r'^(?:created(?:[ _-]at)?|creation[ _-]date|date[ _-]created)[ \t]*:(.*)$',
+            frontmatter.group(1), re.IGNORECASE | re.MULTILINE)
+        if created:
+            value = created.group(1).split('#', 1)[0].strip().strip('\'"')
+            if value.endswith('Z'):
+                value = value[:-1] + '+00:00'
+            try:
+                return datetime.fromisoformat(value).timestamp()
+            except (ValueError, OverflowError, OSError):
+                app.logger.warning('Invalid creation date %r; using modification time', value)
+    return modified
+
+
 def parse_vault(vault_dir):
     """Walk the vault and return notes, links and tags keyed by lowercased filename."""
     notes = {}
@@ -161,8 +180,10 @@ def parse_vault(vault_dir):
                 file_path = os.path.join(root, file)
                 with open(file_path, 'r', encoding='utf-8') as f:
                     content = f.read()
+                    modified = os.fstat(f.fileno()).st_mtime
                 key = file.lower()
-                notes[key] = {"content": content, "path": file_path}
+                notes[key] = {"content": content, "path": file_path,
+                              "timestamp": note_timestamp(content, modified)}
 
                 link_patterns = [
                     r'\[\[(.*?)\]\]',
@@ -213,6 +234,7 @@ def generate_graph_data(notes, links, note_tags, color_groups, show_tags=True):
         "id": note,
         "label": capitalize_first_letter(os.path.splitext(note)[0]),
         "content": notes[note]["content"],
+        "timestamp": notes[note]["timestamp"],
         "topics": extract_topics(notes[note]["content"]),
         "tags": note_tags.get(note, []),
     } for note in notes.keys()]

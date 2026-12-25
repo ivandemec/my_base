@@ -18,6 +18,10 @@ pip install -r requirements.txt
 
 `flask`, `markdown`, and `pymdown-extensions` power the web app and Markdown
 rendering.
+`nh3` sanitizes the rendered Markdown HTML before it reaches the browser. It
+restricts note content to an allowlist of HTML tags and attributes and only
+allows `http`, `https`, and `mailto` link schemes. This prevents unsafe HTML
+and JavaScript in notes from running as cross-site scripting (XSS).
 
 ## Features
 
@@ -31,6 +35,13 @@ A Flask app that serves your vault as a browsable wiki:
   topic or tag to highlight its related notes in the graph. In
   the two force-directed layouts, it also shows graph force sliders. Use the
   **Toolbar** button to hide or reopen it.
+- In **Force-directed** and **Disjoint force-directed**, the **Timeline** starts
+  at the full vault. Press **Play** to reveal notes oldest first, change **Speed**
+  during playback, or drag the slider to pause and inspect a step. Each step adds
+  one note, its tags and any links whose endpoints are now visible. Dates come
+  from ISO `created`, `created_at`, `creation date` or `date created` frontmatter,
+  falling back to file modification time. Ties are ordered by filename. This
+  replays current connections, not historical edits or deletions.
 - Hovering a node shows a live preview of the note.
 - Clicking a node opens the note (`/note/<id>`) with its Markdown rendered,
   including fenced code, tables, footnotes and internal `[[wikilinks]]` rewritten
