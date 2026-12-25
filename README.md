@@ -35,10 +35,12 @@ A Flask app that serves your vault as a browsable wiki:
   topic or tag to highlight its related notes in the graph. In
   the two force-directed layouts, it also shows graph force sliders. Use the
   **Toolbar** button to hide or reopen it.
-- In **Force-directed** and **Disjoint force-directed**, the **Timeline** starts
-  at the full vault. Press **Play** to reveal notes oldest first, change **Speed**
+- In **Force-directed**, **Disjoint force-directed** and **Circle packing**, the
+  **Timeline** starts at the full vault. Press **Play** to reveal notes oldest first, change **Speed**
   during playback, or drag the slider to pause and inspect a step. Each step adds
-  one note, its tags and any links whose endpoints are now visible. Dates come
+  one note, its tags and any links whose endpoints are now visible. Circle packing
+  regroups the visible notes by topic or tag. Switching between these three layouts
+  keeps your place. Dates come
   from ISO `created`, `created_at`, `creation date` or `date created` frontmatter,
   falling back to file modification time. Ties are ordered by filename. This
   replays current connections, not historical edits or deletions.

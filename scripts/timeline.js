@@ -1,4 +1,5 @@
 function setupTimeline() {
+    const panel = document.getElementById("timeline");
     const play = document.getElementById("timeline-play");
     const speed = document.getElementById("timeline-speed");
     const position = document.getElementById("timeline-position");
@@ -21,9 +22,15 @@ function setupTimeline() {
     }
     showTime(notes.length);
 
-    function seek(step) {
+    function seek(step, duration = 0) {
         showTime(step);
         const visible = new Set(notes.slice(0, step));
+        if (graphType === "pack") {
+            renderPack(packOrder, visible, duration);
+            return;
+        }
+        if (step === notes.length && simulation.nodes().length === nodes.length) return;
+
         links.forEach(d => {
             if (d.target.type === "tag" && visible.has(d.source)) visible.add(d.target);
         });
@@ -36,7 +43,7 @@ function setupTimeline() {
         const linkForce = simulation.force("link").links([]);
         simulation.nodes(nodes.filter(d => visible.has(d)));
         linkForce.links(links.filter(activeLink));
-        simulation.alpha(Math.max(0.35, simulation.alpha())).restart();
+        if (!panel.hidden) simulation.alpha(Math.max(0.35, simulation.alpha())).restart();
     }
 
     function pause() {
@@ -48,10 +55,11 @@ function setupTimeline() {
     function start() {
         clearInterval(timer);
         play.textContent = "⏸ Pause";
+        const delay = 250 / Number(speed.value);
         timer = setInterval(function () {
-            seek(position.valueAsNumber + 1);
+            seek(position.valueAsNumber + 1, delay * 0.8);
             if (position.valueAsNumber === notes.length) pause();
-        }, 250 / Number(speed.value));
+        }, delay);
     }
 
     play.addEventListener("click", function () {
@@ -67,8 +75,9 @@ function setupTimeline() {
         seek(position.valueAsNumber);
     });
 
-    return function resetTimeline() {
-        pause();
-        if (position.valueAsNumber !== notes.length) seek(notes.length);
+    return function syncTimeline() {
+        panel.hidden = graphType !== "pack" && LAYOUT_TYPES.includes(graphType);
+        if (panel.hidden) pause();
+        seek(panel.hidden ? notes.length : position.valueAsNumber);
     };
 }
