@@ -42,7 +42,7 @@ function buildTreeHierarchy(order) {
             return group;
         });
     var root = d3.hierarchy({ name: "Vault", key: "vault", children: forest });
-    root.children.forEach(function (branch) {
+    (root.children || []).forEach(function (branch) {
         if (!branch.children) return;
         branch._children = branch.children;
         branch.children = null;

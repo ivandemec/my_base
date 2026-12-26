@@ -30,6 +30,13 @@ and JavaScript in notes from running as cross-site scripting (XSS).
 A Flask app that serves your vault as a browsable wiki:
 
 - The landing page (`/`) renders the interactive D3 graph.
+- **Tangled tree** shows each note once, with bundled lines for all its topics
+  and tags. **By Topic** puts topics on the left and tags on the right.
+  **By Tag** reverses the columns and sorts notes by tag. Hover a label to
+  trace its connections. Click a topic or tag to keep its branch highlighted.
+  Click it again to clear the highlight, or click another group to switch branches.
+  Clicking a note still opens it. Scroll to browse, drag to pan, or Ctrl+scroll to zoom.
+  The layout is inspired by [Matteo Abrate's tangled tree](https://observablehq.com/@nitaku/tangled-tree-visualization-ii).
 - The **Toolbar** sidebar opens by default with topic and tag color pickers. Type
   in **Filter topics and tags** to narrow both lists as you type. Hover over a
   topic or tag to highlight its related notes in the graph. In

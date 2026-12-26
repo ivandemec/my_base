@@ -23,7 +23,7 @@
         }
         * { box-sizing: border-box; }
         body { margin: 0; padding: 0; overflow: hidden; background-color: var(--bg); font-family: Arial, sans-serif; }
-        body.arc-mode, body.tree-mode { overflow-y: auto; }
+        body.arc-mode, body.tree-mode, body.tangled-mode { overflow-y: auto; }
         body.arc-mode .texts text { pointer-events: auto; cursor: pointer; }
         .node { cursor: pointer; }
         .link { fill: none; stroke: var(--link-stroke); stroke-opacity: 0.6; }
@@ -36,6 +36,12 @@
         .tree-link { fill: none; stroke: var(--link-stroke); stroke-opacity: 0.55; stroke-width: 1.5; }
         .tree-node circle { cursor: pointer; stroke: var(--node-stroke); stroke-width: 1.5; }
         .tree-node text { pointer-events: auto; cursor: pointer; }
+        .tangled-heading { font-size: 11px; font-weight: 600; letter-spacing: 1px; fill: var(--muted); }
+        .tangled-bundle { fill: none; stroke-linecap: round; pointer-events: none; }
+        .tangled-node rect { stroke: var(--node-stroke); stroke-width: 1.5; }
+        .tangled-node text { pointer-events: auto; }
+        .tangled-node:hover text, .tangled-node.pinned text { font-weight: 600; }
+        .tangled-node tspan { fill: var(--muted); }
         .radial-link { fill: none; stroke: var(--link-stroke); stroke-opacity: 0.55; stroke-width: 1.5; }
         .radial-node circle { cursor: pointer; stroke: var(--node-stroke); stroke-width: 1.2; }
         .radial-node text { pointer-events: auto; cursor: pointer; }
@@ -97,12 +103,12 @@
             padding: 0 1px; background: #ffd866; color: #242424; border-radius: 2px;
         }
         .search-empty { padding: 22px 14px; color: var(--muted); font-size: 13px; }
-        #graph-type, #arc-order, #pack-order, #tree-order, #radial-order, #sunburst-order, #treemap-tiling {
+        #graph-type, #arc-order, #pack-order, #tree-order, #tangled-order, #radial-order, #sunburst-order, #treemap-tiling {
             background: var(--input-bg); border: 1px solid var(--input-border); color: var(--fg);
             padding: 6px 28px 6px 10px; border-radius: 6px; outline: none; cursor: pointer;
         }
-        #graph-type:focus, #arc-order:focus, #pack-order:focus, #tree-order:focus, #radial-order:focus, #sunburst-order:focus, #treemap-tiling:focus { border-color: #4caf50; }
-        #arc-order[hidden], #pack-order[hidden], #tree-order[hidden], #radial-order[hidden], #sunburst-order[hidden], #treemap-tiling[hidden] { display: none; }
+        #graph-type:focus, #arc-order:focus, #pack-order:focus, #tree-order:focus, #tangled-order:focus, #radial-order:focus, #sunburst-order:focus, #treemap-tiling:focus { border-color: #4caf50; }
+        #arc-order[hidden], #pack-order[hidden], #tree-order[hidden], #tangled-order[hidden], #radial-order[hidden], #sunburst-order[hidden], #treemap-tiling[hidden] { display: none; }
         #theme-toggle, #toolbar-toggle {
             background: var(--input-bg); border: 1px solid var(--input-border); color: var(--fg);
             padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 1;
@@ -226,6 +232,7 @@
             <option value="pack">Circle packing</option>
             <option value="treemap">Treemap, CSV</option>
             <option value="tree">Collapsible tree</option>
+            <option value="tangled">Tangled tree</option>
             <option value="radial">Radial dendrogram</option>
             <option value="sunburst">Sunburst</option>
         </select>
@@ -241,6 +248,10 @@
         <select id="tree-order" aria-label="Tree root type" title="Tree root type" hidden>
             <option value="topic">Topics</option>
             <option value="tag">Tags</option>
+        </select>
+        <select id="tangled-order" aria-label="Tangled tree group" title="Tangled tree group" hidden>
+            <option value="topic">By Topic</option>
+            <option value="tag">By Tag</option>
         </select>
         <select id="radial-order" aria-label="Radial root type" title="Radial root type" hidden>
             <option value="topic">Topics</option>
@@ -315,6 +326,7 @@
     <script src="{{ url_for('static', filename='pack.js') }}"></script>
     <script src="{{ url_for('static', filename='treemap.js') }}"></script>
     <script src="{{ url_for('static', filename='tree.js') }}"></script>
+    <script src="{{ url_for('static', filename='tangled.js') }}"></script>
     <script src="{{ url_for('static', filename='radial.js') }}"></script>
     <script src="{{ url_for('static', filename='sunburst.js') }}"></script>
     <script>
@@ -364,6 +376,11 @@
         var zoom = d3.zoom().scaleExtent([0.1, 4]).on("zoom", function () {
             g.attr("transform", d3.event.transform);
         });
+        var defaultZoomFilter = zoom.filter();
+        zoom.filter(function () {
+            if (graphType === "tangled" && d3.event.type === "wheel") return d3.event.ctrlKey;
+            return defaultZoomFilter.call(this);
+        });
         svg.call(zoom);
 
         var forceSettings = {
@@ -391,17 +408,20 @@
         var packOrderSelect = document.getElementById("pack-order");
         var treeOrder = localStorage.getItem("vault-tree-order") || "topic";
         var treeOrderSelect = document.getElementById("tree-order");
+        var tangledOrder = localStorage.getItem("vault-tangled-order") || "topic";
+        var tangledOrderSelect = document.getElementById("tangled-order");
         var radialOrder = localStorage.getItem("vault-radial-order") || "topic";
         var radialOrderSelect = document.getElementById("radial-order");
         var sunburstOrder = localStorage.getItem("vault-sunburst-order") || "topic";
         var sunburstOrderSelect = document.getElementById("sunburst-order");
         var treemapTiling = localStorage.getItem("vault-treemap-tiling") || "binary";
         var treemapTilingSelect = document.getElementById("treemap-tiling");
-        var LAYOUT_TYPES = ["arc", "pack", "treemap", "tree", "radial", "sunburst"];
+        var LAYOUT_TYPES = ["arc", "pack", "treemap", "tree", "tangled", "radial", "sunburst"];
         if (!["force", "disjoint"].concat(LAYOUT_TYPES).includes(graphType)) graphType = "force";
         if (!["topic", "tag", "name"].includes(arcOrder)) arcOrder = "topic";
         if (!["topic", "tag"].includes(packOrder)) packOrder = "topic";
         if (!["topic", "tag"].includes(treeOrder)) treeOrder = "topic";
+        if (!["topic", "tag"].includes(tangledOrder)) tangledOrder = "topic";
         if (!["topic", "tag"].includes(radialOrder)) radialOrder = "topic";
         if (!["topic", "tag"].includes(sunburstOrder)) sunburstOrder = "topic";
         if (!["binary", "squarify", "slice-dice"].includes(treemapTiling)) treemapTiling = "binary";
@@ -409,6 +429,7 @@
         arcOrderSelect.value = arcOrder;
         packOrderSelect.value = packOrder;
         treeOrderSelect.value = treeOrder;
+        tangledOrderSelect.value = tangledOrder;
         radialOrderSelect.value = radialOrder;
         sunburstOrderSelect.value = sunburstOrder;
         treemapTilingSelect.value = treemapTiling;
@@ -425,6 +446,7 @@
             var pack = type === "pack";
             var treemap = type === "treemap";
             var tree = type === "tree";
+            var tangled = type === "tangled";
             var radial = type === "radial";
             var sunburst = type === "sunburst";
             var disjoint = type === "disjoint";
@@ -432,6 +454,7 @@
             arcOrderSelect.hidden = !arc;
             packOrderSelect.hidden = !pack;
             treeOrderSelect.hidden = !tree;
+            tangledOrderSelect.hidden = !tangled;
             radialOrderSelect.hidden = !radial;
             sunburstOrderSelect.hidden = !sunburst;
             treemapTilingSelect.hidden = !treemap;
@@ -439,16 +462,25 @@
             syncTimeline();
             document.body.classList.toggle("arc-mode", arc);
             document.body.classList.toggle("tree-mode", tree);
+            document.body.classList.toggle("tangled-mode", tangled);
             svg.call(zoom.transform, d3.zoomIdentity);
-            var hideForce = pack || treemap || tree || radial || sunburst;
+            var hideForce = pack || treemap || tree || tangled || radial || sunburst;
             link.style("display", hideForce ? "none" : null);
             node.style("display", hideForce ? "none" : null);
             text.style("display", hideForce ? "none" : null);
             packLayer.style("display", pack ? null : "none");
             treemapLayer.style("display", treemap ? null : "none");
             treeLayer.style("display", tree ? null : "none");
+            tangledLayer.style("display", tangled ? null : "none");
             radialLayer.style("display", radial ? null : "none");
             sunburstLayer.style("display", sunburst ? null : "none");
+
+            if (tangled) {
+                simulation.stop();
+                window.scrollTo(0, 0);
+                renderTangled(tangledOrder);
+                return;
+            }
 
             if (sunburst) {
                 simulation.stop();
@@ -525,6 +557,7 @@
         var treeLayer = g.append("g").attr("class", "tree").style("display", "none");
         var treeLeaf = treeLayer.selectAll("g.tree-node");
         var treeRoot = buildTreeHierarchy(treeOrder);
+        var tangledLayer = g.append("g").attr("class", "tangled").style("display", "none");
         var radialLayer = g.append("g").attr("class", "radial").style("display", "none");
         var radialLeaf = radialLayer.selectAll("g.radial-node");
         var radialRoot = buildRadialHierarchy(radialOrder);
@@ -571,6 +604,11 @@
             localStorage.setItem("vault-tree-order", treeOrder);
             treeRoot = buildTreeHierarchy(treeOrder);
             renderTree();
+        });
+        tangledOrderSelect.addEventListener("change", function () {
+            tangledOrder = this.value;
+            localStorage.setItem("vault-tangled-order", tangledOrder);
+            applyGraphType(graphType, false);
         });
         radialOrderSelect.addEventListener("change", function () {
             radialOrder = this.value;
@@ -765,6 +803,7 @@
             packLeaf.attr("opacity", d => !q || d.data.name.toLowerCase().includes(q) ? 1 : 0.12);
             treemapLeaf.attr("opacity", d => !q || d.data.node.label.toLowerCase().includes(q) ? 1 : 0.12);
             treeLeaf.attr("opacity", d => !q || d.data.name.toLowerCase().includes(q) ? 1 : 0.12);
+            if (graphType === "tangled") highlightTangled(q ? d => d.name.toLowerCase().includes(q) : null);
             radialLeaf.attr("opacity", d => !q || d.data.name.toLowerCase().includes(q) ? 1 : 0.12);
             sunburstArc.attr("opacity", d => !q || d.data.name.toLowerCase().includes(q) ? 1 : 0.12);
         }
@@ -867,6 +906,7 @@
             packLeaf.attr("fill", d => nodeColor(d.data.node));
             treemapLeaf.attr("fill", d => nodeColor(d.data.node));
             treeLeaf.select("circle").attr("fill", d => d.data.node ? nodeColor(d.data.node) : DEFAULT_COLORS.note);
+            tangledLayer.selectAll(".tangled-node rect").attr("fill", tangledColor);
             radialLeaf.select("circle").attr("fill", d => d.data.node ? nodeColor(d.data.node) : DEFAULT_COLORS.note);
             sunburstArc.attr("fill", sunburstFill);
         }
@@ -887,6 +927,9 @@
             });
             emphasizeNodes(related, d => (d.source.id === anchorId || d.target.id === anchorId)
                 && related.has(d.source.id) && related.has(d.target.id));
+            if (graphType === "tangled") {
+                highlightTangled(d => d.notes ? d.key === item.id : related.has(d.node.id));
+            }
             [packLeaf, treemapLeaf, treeLeaf, radialLeaf, sunburstArc].forEach(function (selection) {
                 selection.attr("opacity", d => d.data.node && related.has(d.data.node.id) ? 1 : 0.12);
             });
@@ -972,9 +1015,15 @@
             applyColors();
         });
 
+        function resizeTangled() {
+            if (graphType === "tangled") renderTangled(tangledOrder);
+        }
+        window.addEventListener("resize", resizeTangled);
+
         function setToolbarOpen(open) {
             toolbar.hidden = !open;
             toolbarToggle.setAttribute("aria-expanded", String(open));
+            resizeTangled();
         }
 
         toolbarToggle.addEventListener("click", function () {
