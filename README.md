@@ -64,6 +64,12 @@ python app.py
 
 Then open http://127.0.0.1:5000 in your browser.
 
+Press `/` outside a text field or editor to search note titles and text. Press
+`Esc` in search to clear the query and close the results. Press `Ctrl+N` for
+**New note** or use the button if your browser reserves that shortcut for a new
+window. In the editor, new notes and search results open in a separate tab so
+your draft stays open.
+
 By default the app serves the `Random thoughts` folder in the project root.
 Click **Open vault** in the graph toolbar and choose another directory in the
 native Windows, macOS, or Linux folder picker to switch vaults while the app is

@@ -4,10 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Vault Wiki</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='topbar.css') }}">
     <style>
         :root {
             --bg: #1e1e1e; --fg: #e6e6e6; --panel: #252526; --border: #3a3a3a;
-            --topbar-bg: rgba(30,30,30,.85); --topbar-border: #333;
             --input-bg: #2a2a2a; --input-border: #444;
             --strong: #fff; --muted: #888; --link-stroke: #999; --node-stroke: #fff;
             --link-emphasis: #e0e0e0;
@@ -15,7 +15,6 @@
         }
         :root[data-theme="light"] {
             --bg: #fafafa; --fg: #24292f; --panel: #fff; --border: #d8dee4;
-            --topbar-bg: rgba(255,255,255,.85); --topbar-border: #d8dee4;
             --input-bg: #fff; --input-border: #d0d7de;
             --strong: #111; --muted: #6a737d; --link-stroke: #b0b0b0; --node-stroke: #333;
             --link-emphasis: #555;
@@ -50,72 +49,11 @@
         .sunburst-center { cursor: zoom-out; fill: transparent; }
         .sunburst-center-label { font-size: 14px; font-weight: 600; text-anchor: middle; }
         text { font-family: Arial, sans-serif; font-size: 12px; pointer-events: none; fill: var(--fg); }
-        svg { width: 100vw; height: 100vh; }
+        #graph svg { width: 100vw; height: 100vh; }
 
-        #topbar {
-            position: fixed; top: 0; left: 0; right: 0; height: 46px;
-            display: flex; align-items: center; gap: 12px; padding: 0 16px;
-            background: var(--topbar-bg); backdrop-filter: blur(6px);
-            border-bottom: 1px solid var(--topbar-border); z-index: 20;
-        }
-        #topbar h1 { font-size: 15px; color: var(--fg); margin: 0; font-weight: 600; }
-        #vault-form { display: flex; align-items: center; gap: 8px; min-width: 0; }
-        #vault-path {
-            color: var(--muted); font-size: 12px; max-width: min(28vw, 320px);
-            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
-        #vault-submit, #new-note {
-            background: var(--input-bg); border: 1px solid var(--input-border); color: var(--fg);
-            padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap;
-            font-size: 13px; text-decoration: none;
-        }
-        #vault-submit:hover, #new-note:hover { border-color: #4caf50; }
-        #search {
-            margin-left: auto; background: var(--input-bg); border: 1px solid var(--input-border);
-            color: var(--fg); padding: 6px 10px; border-radius: 6px; width: 220px; outline: none;
-        }
-        #search:focus { border-color: #4caf50; }
-        #search-panel {
-            position: fixed; top: 46px; left: 0; bottom: 0; z-index: 18;
-            width: min(390px, 92vw); display: flex; flex-direction: column;
-            background: var(--panel); color: var(--fg); border-right: 1px solid var(--border);
-            box-shadow: var(--shadow); transform: translateX(-100%); visibility: hidden;
-            transition: transform .18s ease;
-        }
-        #search-panel.visible { transform: translateX(0); visibility: visible; }
-        .search-results-header {
-            display: flex; align-items: center; min-height: 42px; padding: 8px 14px;
-            color: var(--muted); border-bottom: 1px solid var(--border); font-size: 12px;
-        }
-        #search-results { flex: 1; overflow-y: auto; }
-        .search-result {
-            display: block; padding: 11px 14px 13px; color: var(--fg);
-            border-bottom: 1px solid var(--border); text-decoration: none;
-        }
-        .search-result:hover { background: var(--input-bg); }
-        .search-result-title { color: var(--strong); font-size: 13px; font-weight: 600; }
-        .search-result-count { margin-left: 6px; color: var(--muted); font-size: 11px; font-weight: 400; }
-        .search-result-snippet {
-            margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45;
-            overflow-wrap: anywhere;
-        }
-        .search-result mark {
-            padding: 0 1px; background: #ffd866; color: #242424; border-radius: 2px;
-        }
-        .search-empty { padding: 22px 14px; color: var(--muted); font-size: 13px; }
-        #graph-type, #arc-order, #pack-order, #tree-order, #tangled-order, #radial-order, #sunburst-order, #treemap-tiling {
-            background: var(--input-bg); border: 1px solid var(--input-border); color: var(--fg);
-            padding: 6px 28px 6px 10px; border-radius: 6px; outline: none; cursor: pointer;
-        }
-        #graph-type:focus, #arc-order:focus, #pack-order:focus, #tree-order:focus, #tangled-order:focus, #radial-order:focus, #sunburst-order:focus, #treemap-tiling:focus { border-color: #4caf50; }
-        #arc-order[hidden], #pack-order[hidden], #tree-order[hidden], #tangled-order[hidden], #radial-order[hidden], #sunburst-order[hidden], #treemap-tiling[hidden] { display: none; }
-        #theme-toggle, #toolbar-toggle {
-            background: var(--input-bg); border: 1px solid var(--input-border); color: var(--fg);
-            padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 1;
-        }
-        #theme-toggle:hover, #toolbar-toggle:hover { border-color: #4caf50; }
+        #topbar { position: fixed; left: 0; right: 0; }
         #toolbar {
-            position: fixed; top: 46px; right: 0; bottom: 0; z-index: 25;
+            position: fixed; top: var(--topbar-height); right: 0; bottom: 0; z-index: 25;
             width: min(340px, 92vw); display: flex; flex-direction: column;
             background: var(--panel); color: var(--fg); border-left: 1px solid var(--border);
             box-shadow: var(--shadow); overflow-y: auto;
@@ -196,18 +134,6 @@
         #preview p { margin: 6px 0; }
         #preview .hint { margin-top: 10px; font-size: 11px; color: var(--muted); }
 
-        @media (max-width: 700px) {
-            #topbar { height: auto; min-height: 86px; flex-wrap: wrap; gap: 6px; padding: 6px 10px; }
-            #topbar h1, #vault-form, #new-note { order: 1; }
-            #vault-form { flex: 1; min-width: auto; }
-            #vault-path { display: none; }
-            #graph-type, #arc-order, #pack-order, #tree-order, #radial-order, #sunburst-order, #treemap-tiling, #search, #toolbar-toggle, #theme-toggle { order: 2; }
-            #graph-type { flex: 0 0 155px; min-width: 0; }
-            #arc-order, #pack-order, #tree-order, #radial-order, #sunburst-order, #treemap-tiling { flex: 0 0 105px; min-width: 0; }
-            #search { flex: 1; min-width: 70px; width: auto; margin-left: 0; }
-            #toolbar { top: 86px; }
-            #search-panel { top: 86px; }
-        }
     </style>
     <script>
         (function () {
@@ -218,21 +144,16 @@
     </script>
 </head>
 <body>
-    <div id="topbar">
-        <h1>🕸️ Vault Wiki</h1>
-        <form id="vault-form" action="/vault" method="post">
-            <button id="vault-submit" type="submit">Open vault</button>
-            <span id="vault-path" title="{{ vault_dir }}">{{ vault_dir }}</span>
-        </form>
-        <a id="new-note" href="{{ url_for('create_note') }}">New note</a>
+    {% from 'topbar.html' import topbar %}
+    {% call topbar(vault_dir=vault_dir) %}
         <select id="graph-type" aria-label="Graph type" title="Graph type">
             <option value="force">Force-directed</option>
+            <option value="tangled">Tangled tree</option>
             <option value="disjoint">Disjoint force-directed</option>
             <option value="arc">Arc diagram</option>
             <option value="pack">Circle packing</option>
             <option value="treemap">Treemap, CSV</option>
             <option value="tree">Collapsible tree</option>
-            <option value="tangled">Tangled tree</option>
             <option value="radial">Radial dendrogram</option>
             <option value="sunburst">Sunburst</option>
         </select>
@@ -266,15 +187,7 @@
             <option value="squarify">Squarify</option>
             <option value="slice-dice">Slice-dice</option>
         </select>
-        <input id="search" type="search" placeholder="Search notes…" autocomplete="off"
-               aria-label="Search note titles and text" aria-controls="search-panel" aria-expanded="false">
-        <button id="toolbar-toggle" type="button" aria-controls="toolbar" aria-expanded="true">Toolbar</button>
-        <button id="theme-toggle" type="button" title="Toggle light/dark theme" aria-label="Toggle theme"></button>
-    </div>
-    <aside id="search-panel" aria-label="Search results" inert>
-        <div class="search-results-header" id="search-summary"></div>
-        <div id="search-results"></div>
-    </aside>
+    {% endcall %}
     <aside id="toolbar" aria-labelledby="toolbar-title">
         <div class="toolbar-header">
             <h2 id="toolbar-title">Toolbar</h2>
@@ -769,7 +682,7 @@
             var x = ex + pad, y = ey + pad;
             if (x + w > window.innerWidth) x = ex - w - pad;
             if (y + h > window.innerHeight) y = window.innerHeight - h - pad;
-            if (y < 52) y = 52;
+            y = Math.max(y, document.getElementById("topbar").offsetHeight + 6);
             previewEl.style.left = x + "px";
             previewEl.style.top = y + "px";
         }
@@ -783,13 +696,9 @@
             previewEl.classList.remove("visible");
         }
 
-        // ---- Search: highlight graph nodes and show full-text results ----
+        // ---- Search: highlight graph nodes ----
         var search = document.getElementById("search");
-        var searchPanel = document.getElementById("search-panel");
-        var searchSummary = document.getElementById("search-summary");
-        var searchResults = document.getElementById("search-results");
-        var searchTimer;
-        var searchToken = 0;
+        search.addEventListener("input", applySearchHighlight);
 
         function clearGraphHighlight() {
             link.attr("stroke", null).attr("stroke-opacity", null).attr("stroke-width", null);
@@ -807,93 +716,6 @@
             radialLeaf.attr("opacity", d => !q || d.data.name.toLowerCase().includes(q) ? 1 : 0.12);
             sunburstArc.attr("opacity", d => !q || d.data.name.toLowerCase().includes(q) ? 1 : 0.12);
         }
-
-        function setSearchPanel(open) {
-            searchPanel.classList.toggle("visible", open);
-            searchPanel.inert = !open;
-            search.setAttribute("aria-expanded", String(open));
-        }
-
-        function highlightedText(text, query) {
-            var fragment = document.createDocumentFragment();
-            var lowerText = text.toLocaleLowerCase();
-            var lowerQuery = query.toLocaleLowerCase();
-            var cursor = 0;
-            var index;
-            while ((index = lowerText.indexOf(lowerQuery, cursor)) !== -1) {
-                fragment.appendChild(document.createTextNode(text.slice(cursor, index)));
-                var mark = document.createElement("mark");
-                mark.textContent = text.slice(index, index + query.length);
-                fragment.appendChild(mark);
-                cursor = index + query.length;
-            }
-            fragment.appendChild(document.createTextNode(text.slice(cursor)));
-            return fragment;
-        }
-
-        function renderSearchResults(results, query) {
-            searchResults.replaceChildren();
-            searchSummary.textContent = results.length + (results.length === 1 ? " note" : " notes");
-            if (!results.length) {
-                var empty = document.createElement("div");
-                empty.className = "search-empty";
-                empty.textContent = "No matching notes";
-                searchResults.appendChild(empty);
-                return;
-            }
-
-            results.forEach(function (result) {
-                var item = document.createElement("a");
-                item.className = "search-result";
-                item.href = result.url;
-                var title = document.createElement("div");
-                title.className = "search-result-title";
-                title.appendChild(highlightedText(result.title, query));
-                if (result.match_count) {
-                    var count = document.createElement("span");
-                    count.className = "search-result-count";
-                    count.textContent = result.match_count + (result.match_count === 1 ? " match" : " matches");
-                    title.appendChild(count);
-                }
-                item.appendChild(title);
-                result.snippets.forEach(function (snippet) {
-                    var context = document.createElement("p");
-                    context.className = "search-result-snippet";
-                    context.appendChild(highlightedText(snippet.text, query));
-                    item.appendChild(context);
-                });
-                searchResults.appendChild(item);
-            });
-        }
-
-        function searchNoteText() {
-            clearTimeout(searchTimer);
-            applySearchHighlight();
-            var query = search.value.trim();
-            var token = ++searchToken;
-            if (!query) {
-                setSearchPanel(false);
-                searchResults.replaceChildren();
-                return;
-            }
-
-            setSearchPanel(true);
-            searchSummary.textContent = "Searching…";
-            searchTimer = setTimeout(function () {
-                fetch("/api/search?q=" + encodeURIComponent(query))
-                    .then(response => response.ok ? response.json() : Promise.reject())
-                    .then(data => {
-                        if (token === searchToken) renderSearchResults(data.results, query);
-                    })
-                    .catch(() => {
-                        if (token !== searchToken) return;
-                        searchSummary.textContent = "Search unavailable";
-                        searchResults.replaceChildren();
-                    });
-            }, 180);
-        }
-
-        search.addEventListener("input", searchNoteText);
 
         // ---- Node color pickers ----
         var toolbar = document.getElementById("toolbar");
@@ -1036,19 +858,6 @@
 
         applyColors();
 
-        // ---- Theme toggle ----
-        var themeToggle = document.getElementById("theme-toggle");
-        function syncThemeButton() {
-            var dark = document.documentElement.getAttribute("data-theme") !== "light";
-            themeToggle.textContent = dark ? "☀️" : "🌙";
-        }
-        themeToggle.addEventListener("click", function () {
-            var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-            document.documentElement.setAttribute("data-theme", next);
-            localStorage.setItem("vault-theme", next);
-            syncThemeButton();
-        });
-        syncThemeButton();
         applyGraphType(graphType, false);
     </script>
 </body>

@@ -99,7 +99,7 @@
         var top = d3.event.clientY + padding;
         if (left + width > window.innerWidth) left = d3.event.clientX - width - padding;
         if (top + height > window.innerHeight) top = window.innerHeight - height - padding;
-        if (top < 52) top = 52;
+        top = Math.max(top, document.getElementById("topbar").offsetHeight + 6);
         previewEl.style.left = left + "px";
         previewEl.style.top = top + "px";
     }

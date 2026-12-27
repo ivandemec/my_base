@@ -1,0 +1,59 @@
+{% macro topbar(crumb='', vault_dir=none, editing=false) %}
+<header id="topbar">
+    {% if vault_dir %}
+    <h1 class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 15l4-8m2 0 4 8M8 17h8"/>
+            <circle cx="12" cy="5" r="3"/><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/>
+        </svg>
+        Vault Wiki
+    </h1>
+    <form id="vault-form" action="{{ url_for('select_vault') }}" method="post">
+        <button id="vault-submit" type="submit" title="Open vault">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 19V5a1 1 0 0 1 1-1h6l2 3h7a1 1 0 0 1 1 1v3M3 19l3-8h16l-3 8H3Z"/>
+            </svg>
+            <span>Open vault</span>
+        </button>
+        <span id="vault-path" title="{{ vault_dir }}"><bdi dir="ltr">{{ vault_dir }}</bdi></span>
+    </form>
+    {{ caller() }}
+    {% else %}
+    <a href="{{ url_for('index') }}" class="back">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        Graph
+    </a>
+    <span class="crumb" title="{{ crumb }}">{{ crumb }}</span>
+    {% endif %}
+    <label class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <input id="search" type="search" placeholder="Search notes…" autocomplete="off" aria-keyshortcuts="/"
+               aria-label="Search note titles and text" aria-controls="search-panel" aria-expanded="false">
+        <kbd aria-hidden="true">/</kbd>
+    </label>
+    <a id="new-note" href="{{ url_for('create_note') }}" aria-keyshortcuts="Control+n" title="New note (Ctrl+N)"
+       {% if editing %}target="_blank" rel="noopener"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+        New note <kbd aria-hidden="true">Ctrl+N</kbd>
+    </a>
+    {% if vault_dir %}
+    <button id="toolbar-toggle" type="button" aria-controls="toolbar" aria-expanded="true" title="Toolbar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+        </svg>
+        <span>Toolbar</span>
+    </button>
+    {% endif %}
+    <button id="theme-toggle" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+    </button>
+</header>
+<aside id="search-panel" aria-label="Search results" inert>
+    <div id="search-summary" role="status"></div>
+    <div id="search-results"></div>
+</aside>
+<script src="{{ url_for('static', filename='topbar.js') }}"></script>
+{% endmacro %}
