@@ -1,12 +1,14 @@
-function buildTangledRows(order) {
+function buildTangledRows(levels) {
     const byId = new Map(nodes.map(d => [d.id, d]));
     const groups = new Map();
 
-    function memberships(names, type) {
+    function memberships(node, type) {
+        if (!type) return [];
         const tag = type === "tag";
+        const names = tag ? node.tags : node.topics;
         const unique = new Set();
         for (const name of names.length ? names : [""]) {
-            const id = tag ? "#" + name : name.toLowerCase().replace(/\.md$/, "") + ".md";
+            const id = tag ? "#" + name : topicNoteId(name);
             const key = name ? (tag ? id : topicColorKey(id.slice(0, -3))) : "missing:" + type;
             if (!groups.has(key)) {
                 const node = name ? byId.get(id) : null;
@@ -22,10 +24,9 @@ function buildTangledRows(order) {
         return Array.from(unique).sort((a, b) => d3.ascending(a.sort, b.sort));
     }
 
-    const rows = nodes.filter(d => d.type === "note").map(node => {
-        const topics = memberships(node.topics, "topic");
-        const tags = memberships(node.tags, "tag");
-        const [left, right] = order === "tag" ? [tags, topics] : [topics, tags];
+    const rows = nodes.filter(visibleNote).map(node => {
+        const left = memberships(node, levels[0]);
+        const right = memberships(node, levels[1]);
         return {
             node, name: node.label, left, right,
             sort: [left, right].map(side => side.map(d => d.sort).join("\0"))
@@ -41,6 +42,7 @@ function tangledSide(rows, side, x) {
     // Notes with the same set of parents share a spine, regardless of property order.
     for (const row of rows) {
         const parents = row[side];
+        if (!parents.length) continue;
         const key = JSON.stringify(parents.map(d => d.key));
         if (!bundles.has(key)) {
             const bundle = { parents, notes: [], color: d3.schemeDark2[bundles.size % d3.schemeDark2.length] };
@@ -60,13 +62,6 @@ function tangledSide(rows, side, x) {
     groups.sort((a, b) => anchor(a) - anchor(b));
     let bottom = 0;
     for (const group of groups) {
-        if (!group.node && group.key.startsWith("#")) {
-            // Tag pages still exist when the vault hides tag nodes in the force graph.
-            group.node = {
-                id: group.key, label: group.name, type: "tag",
-                baseColor: DEFAULT_COLORS.tag, link_count: group.notes.length
-            };
-        }
         group.x = x;
         group.y = Math.max(bottom, anchor(group) + (side === "left" ? -39 : 13));
         group.span = (group.bundles.length - 1) * 6;
@@ -143,29 +138,36 @@ function renderTangled(order) {
     const top = document.getElementById("topbar").getBoundingClientRect().bottom;
     const available = window.innerWidth - toolbar.offsetWidth;
     const w = Math.min(1480, available - 48);
-    const rows = buildTangledRows(order);
+    const levels = visibleGroups(order);
+    const rows = buildTangledRows(levels);
     rows.forEach((row, i) => { row.y = 48 + i * 26; });
     const leftX = w * 0.21, rightX = w * 0.81;
     const left = tangledSide(rows, "left", leftX);
     const right = tangledSide(rows, "right", rightX);
+    if (pinnedTangledKey && !left.groups.concat(right.groups).some(d => d.key === pinnedTangledKey)) {
+        pinnedTangledKey = null;
+    }
     // Give the busier side more room without squeezing the note labels.
     const shift = Math.max(-w * 0.09, Math.min(w * 0.09, 2 * (left.lanes - right.lanes)));
-    const noteX = w * 0.38 + shift;
-    const labelWidth = w * 0.26;
+    const noteX = levels.length === 1 ? w * 0.52 : w * 0.38 + shift;
+    const labelWidth = w * (levels.length === 2 ? 0.26 : 0.46);
     rows.forEach(row => { row.x = noteX; });
     const bottom = Math.max(left.bottom, right.bottom, 48 + rows.length * 26);
     svg.style("height", Math.max(window.innerHeight, top + bottom + 80) + "px");
     tangledLayer.attr("transform", `translate(${(available - w) / 2},${top + 64})`)
         .selectAll("*").remove();
 
-    const headings = order === "tag" ? ["Tags", "Notes", "Topics"] : ["Topics", "Notes", "Tags"];
+    const titles = { tag: "Tags", topic: "Topics" };
+    const headings = [{ name: "Notes", x: noteX, count: rows.length }];
+    if (levels[0]) headings.unshift({ name: titles[levels[0]], x: leftX, count: left.groups.length });
+    if (levels[1]) headings.push({ name: titles[levels[1]], x: rightX, count: right.groups.length });
     tangledLayer.selectAll(".tangled-heading").data(headings).enter().append("text")
         .attr("class", "tangled-heading")
-        .attr("x", (_, i) => [leftX, noteX, rightX][i]).attr("y", -34)
-        .attr("text-anchor", (_, i) => i === 0 ? "end" : "start")
-        .text((name, i) => name.toUpperCase() + "  " + [left.groups, rows, right.groups][i].length);
+        .attr("x", d => d.x).attr("y", -34)
+        .attr("text-anchor", d => d.x === leftX ? "end" : "start")
+        .text(d => d.name.toUpperCase() + "  " + d.count);
     if (!rows.length) {
-        tangledLayer.append("text").attr("x", noteX).text("No notes in this vault.");
+        tangledLayer.append("text").attr("x", noteX).text("No visible notes.");
         return;
     }
 

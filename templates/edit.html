@@ -209,8 +209,11 @@
             <textarea id="property-data" hidden>{{ property_data|tojson }}</textarea>
 
             <div class="actions">
-                <button type="submit" class="save">{{ 'Create' if is_create else 'Save' }}</button>
-                <a class="cancel" href="{{ url_for('index') if is_create else url_for('note', note_id=note_id) }}">Cancel</a>
+                <button type="submit" class="save" aria-keyshortcuts="Control+Enter" title="Save note (Ctrl+Enter)">
+                    {{ 'Create' if is_create else 'Save' }}
+                </button>
+                <a class="cancel" href="{{ url_for('index') if is_create else url_for('note', note_id=note_id) }}"
+                   aria-keyshortcuts="Escape" title="Cancel (Esc)">Cancel</a>
             </div>
         </form>
     </main>
@@ -379,7 +382,8 @@
                 } else if (event.key === 'Backspace' && !input.value && properties[name].length) {
                     properties[name].pop();
                     renderPropertyFields();
-                } else if (event.key === 'Escape') {
+                } else if (event.key === 'Escape' && input.getAttribute('aria-expanded') === 'true') {
+                    event.preventDefault();
                     field.querySelector('.suggestions').classList.remove('open');
                     input.setAttribute('aria-expanded', 'false');
                 }
@@ -913,6 +917,22 @@
         }
         toggle.addEventListener('click', () => {
             document.body.classList.contains('source') ? toLivePreview() : toSource();
+        });
+
+        // Capture Ctrl+Enter before the line and property editors handle Enter.
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' || !event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+                event.isComposing || event.defaultPrevented || event.target.closest('#search, #search-panel')) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (!event.repeat) form.requestSubmit();
+        }, true);
+
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+                event.isComposing || event.defaultPrevented || event.repeat) return;
+            event.preventDefault();
+            form.querySelector('.cancel').click();
         });
 
         // ---- save ------------------------------------------------------

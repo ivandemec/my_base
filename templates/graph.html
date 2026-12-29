@@ -70,6 +70,21 @@
         }
         #toolbar-close { width: 30px; height: 30px; font-size: 20px; }
         #toolbar-close:hover, .color-reset:hover { color: var(--fg); }
+        #visibility {
+            display: flex; align-items: center; gap: 8px; padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        #visibility h3 { margin: 0 auto 0 0; font-size: 14px; }
+        #visibility button:not([hidden]) {
+            display: flex; align-items: center; gap: 6px; padding: 5px 10px;
+            color: var(--fg); background: var(--input-bg); cursor: pointer;
+            border: 1px solid var(--input-border); border-radius: 6px;
+        }
+        #visibility button::before {
+            content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--muted);
+        }
+        #visibility button[aria-pressed="true"]::before { background: #4caf50; border-color: #4caf50; }
+        #visibility button:hover, #visibility button[aria-pressed="true"] { border-color: #4caf50; }
         #colors-filter {
             margin: 12px 16px 6px; padding: 7px 9px; color: var(--fg);
             background: var(--input-bg); border: 1px solid var(--input-border);
@@ -193,6 +208,11 @@
             <h2 id="toolbar-title">Toolbar</h2>
             <button id="toolbar-close" type="button" aria-label="Close Toolbar">×</button>
         </div>
+        <section id="visibility" aria-labelledby="visibility-title" data-vault="{{ vault_dir }}">
+            <h3 id="visibility-title">Show</h3>
+            <button type="button" data-category="topic" aria-controls="graph" aria-pressed="true">Topics</button>
+            <button type="button" data-category="tag" aria-controls="graph" aria-pressed="{{ show_tags|tojson }}">Tags</button>
+        </section>
         <section id="timeline" aria-labelledby="timeline-title" hidden>
             <div class="timeline-row">
                 <h3 id="timeline-title">Timeline</h3>
@@ -255,6 +275,41 @@
             localStorage.removeItem("vault-node-colors");
         }
         nodes.forEach(function (d) { d.baseColor = d.color; });
+
+        function topicNoteId(name) {
+            return name.toLowerCase().replace(/\.md$/, "") + ".md";
+        }
+
+        var topicIds = new Set(nodes.flatMap(d => d.type === "note" ? d.topics.map(topicNoteId) : []));
+        var show = {};
+        var visibilityButtons = document.querySelectorAll("#visibility button");
+        visibilityButtons.forEach(function (button) {
+            var category = button.dataset.category;
+            var key = "vault-show-" + category + ":" + button.parentElement.dataset.vault;
+            var saved = localStorage.getItem(key);
+            show[category] = (saved ?? button.getAttribute("aria-pressed")) === "true";
+            button.setAttribute("aria-pressed", show[category]);
+            button.addEventListener("click", function () {
+                show[category] = !show[category];
+                button.setAttribute("aria-pressed", show[category]);
+                treeRoot = radialRoot = sunburstRoot = null;
+                if (["force", "disjoint", "pack"].includes(graphType)) {
+                    syncGroupControls();
+                    syncTimeline();
+                } else {
+                    applyGraphType(graphType, false);
+                }
+                localStorage.setItem(key, show[category]);
+            });
+        });
+
+        function visibleNote(d) {
+            return d.type === "note" && (show.topic || !topicIds.has(d.id));
+        }
+
+        function visibleGroups(order) {
+            return (order === "tag" ? ["tag", "topic"] : ["topic", "tag"]).filter(type => show[type]);
+        }
 
         function topicColorKey(topic) {
             return "topic:" + topic.toLowerCase();
@@ -354,6 +409,23 @@
             .alphaDecay(0.02).alphaMin(0.001)
             .on("tick", ticked);
 
+        function syncGroupControls() {
+            var both = show.tag && show.topic;
+            packOrderSelect.hidden = graphType !== "pack" || !both;
+            treeOrderSelect.hidden = graphType !== "tree" || !both;
+            tangledOrderSelect.hidden = graphType !== "tangled" || !both;
+            radialOrderSelect.hidden = graphType !== "radial" || !both;
+            sunburstOrderSelect.hidden = graphType !== "sunburst" || !both;
+            arcOrderSelect.hidden = graphType !== "arc" || !(show.tag || show.topic);
+            for (var option of arcOrderSelect.options) {
+                option.hidden = option.value !== "name" && !show[option.value];
+            }
+            arcOrderSelect.value = show[arcOrder] ? arcOrder : "name";
+            visibilityButtons.forEach(function (button) {
+                button.hidden = graphType === "treemap" && button.dataset.category === "tag";
+            });
+        }
+
         function applyGraphType(type, restart) {
             var arc = type === "arc";
             var pack = type === "pack";
@@ -364,12 +436,7 @@
             var sunburst = type === "sunburst";
             var disjoint = type === "disjoint";
             var forceControlsAvailable = type === "force" || disjoint;
-            arcOrderSelect.hidden = !arc;
-            packOrderSelect.hidden = !pack;
-            treeOrderSelect.hidden = !tree;
-            tangledOrderSelect.hidden = !tangled;
-            radialOrderSelect.hidden = !radial;
-            sunburstOrderSelect.hidden = !sunburst;
+            syncGroupControls();
             treemapTilingSelect.hidden = !treemap;
             forceControlsPanel.hidden = !forceControlsAvailable;
             syncTimeline();
@@ -398,6 +465,7 @@
             if (sunburst) {
                 simulation.stop();
                 svg.style("height", null);
+                if (!sunburstRoot) sunburstRoot = buildSunburstHierarchy(sunburstOrder);
                 renderSunburst();
                 return;
             }
@@ -405,6 +473,7 @@
             if (radial) {
                 simulation.stop();
                 svg.style("height", null);
+                if (!radialRoot) radialRoot = buildRadialHierarchy(radialOrder);
                 renderRadial();
                 return;
             }
@@ -412,6 +481,7 @@
             if (tree) {
                 simulation.stop();
                 svg.style("height", null);
+                if (!treeRoot) treeRoot = buildTreeHierarchy(treeOrder);
                 renderTree();
                 return;
             }
@@ -431,7 +501,7 @@
 
             if (arc) {
                 simulation.stop();
-                renderArc(arcOrder, restart);
+                renderArc(arcOrderSelect.value, restart);
                 return;
             }
 
@@ -469,14 +539,14 @@
         var treemapLeaf = treemapLayer.selectAll("rect.treemap-node");
         var treeLayer = g.append("g").attr("class", "tree").style("display", "none");
         var treeLeaf = treeLayer.selectAll("g.tree-node");
-        var treeRoot = buildTreeHierarchy(treeOrder);
+        var treeRoot = null;
         var tangledLayer = g.append("g").attr("class", "tangled").style("display", "none");
         var radialLayer = g.append("g").attr("class", "radial").style("display", "none");
         var radialLeaf = radialLayer.selectAll("g.radial-node");
-        var radialRoot = buildRadialHierarchy(radialOrder);
+        var radialRoot = null;
         var sunburstLayer = g.append("g").attr("class", "sunburst").style("display", "none");
         var sunburstArc = sunburstLayer.selectAll("path.sunburst-arc");
-        var sunburstRoot = buildSunburstHierarchy(sunburstOrder);
+        var sunburstRoot = null;
 
         function ticked() {
             if (LAYOUT_TYPES.includes(graphType)) return;
@@ -490,7 +560,7 @@
                 if (link.source.id === d.id && link.target.type === type) return link.target;
                 if (link.target.id === d.id && link.source.type === type) return link.source;
                 return null;
-            }).filter(Boolean);
+            }).filter(n => n && (n.type === "tag" ? show.tag : visibleNote(n)));
         }
 
         graphTypeSelect.addEventListener("change", function () {
@@ -739,7 +809,7 @@
 
         function highlightColorGroup(item) {
             var isTag = item.type === "tag";
-            var anchorId = isTag ? item.id : item.label.toLowerCase().replace(/\.md$/, "") + ".md";
+            var anchorId = isTag ? item.id : topicNoteId(item.label);
             var related = new Set([anchorId]);
             nodes.forEach(function (d) {
                 if (d.type !== "note") return;

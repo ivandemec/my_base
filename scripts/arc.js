@@ -13,7 +13,7 @@ function renderArc(order, animate) {
     var top = document.getElementById("topbar").getBoundingClientRect().bottom + 20;
     var step = 20;
     var arcX = Math.min(300, Math.max(140, width * 0.3));
-    var ordered = nodes.slice().sort((a, b) =>
+    var ordered = simulation.nodes().slice().sort((a, b) =>
         d3.ascending(arcSortKey(a, order), arcSortKey(b, order)) ||
         d3.ascending(a.label.toLowerCase(), b.label.toLowerCase()));
     var arcHeight = Math.max(height, top + ordered.length * step + 20);

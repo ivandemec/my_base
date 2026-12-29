@@ -2,7 +2,7 @@ function renderTreemap(tiling) {
     var top = document.getElementById("topbar").getBoundingClientRect().bottom;
     var chartHeight = Math.max(320, height - top);
     var rows = [{ id: "vault", parent: "", value: 0, node: null }].concat(
-        nodes.filter(d => d.type === "note").map(d => ({
+        nodes.filter(visibleNote).map(d => ({
             id: "vault/" + d.id,
             parent: "vault",
             value: Math.max(1, d.link_count),
@@ -23,7 +23,7 @@ function renderTreemap(tiling) {
                 .sum(d => d.value || 0)
                 .sort((a, b) => b.value - a.value)
         );
-    var leaves = root.leaves();
+    var leaves = root.leaves().filter(d => d.data.node);
     var query = document.getElementById("search").value.trim().toLowerCase();
 
     treemapLayer.attr("transform", "translate(0," + top + ")").selectAll("*").remove();

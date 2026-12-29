@@ -31,10 +31,10 @@
                aria-label="Search note titles and text" aria-controls="search-panel" aria-expanded="false">
         <kbd aria-hidden="true">/</kbd>
     </label>
-    <a id="new-note" href="{{ url_for('create_note') }}" aria-keyshortcuts="Control+n" title="New note (Ctrl+N)"
+    <a id="new-note" href="{{ url_for('create_note') }}" aria-keyshortcuts="n" title="New note (n)"
        {% if editing %}target="_blank" rel="noopener"{% endif %}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
-        New note <kbd aria-hidden="true">Ctrl+N</kbd>
+        New note <kbd aria-hidden="true">n</kbd>
     </a>
     {% if vault_dir %}
     <button id="toolbar-toggle" type="button" aria-controls="toolbar" aria-expanded="true" title="Toolbar">

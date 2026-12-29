@@ -1,47 +1,42 @@
-function buildTreeHierarchy(order) {
-    var noteNodes = nodes.filter(d => d.type === "note");
+function buildNoteHierarchy(levels) {
     var byId = new Map(nodes.map(d => [d.id, d]));
-    var groups = new Map();
+    var root = { name: "Vault", key: "vault", children: [] };
+    var byName = (a, b) => d3.ascending(a.name.toLowerCase(), b.name.toLowerCase());
 
-    function topicGroup(note) {
-        var name = note.topics.length ? note.topics[0] : "Uncategorized";
-        var id = name.toLowerCase().replace(/\.md$/i, "") + ".md";
-        return { name: name, node: byId.get(id), key: "topic:" + name.toLowerCase() };
-    }
-
-    function tagGroup(note) {
-        var name = note.tags.length ? "#" + note.tags[0] : "Untagged";
-        return { name: name, node: byId.get(name), key: "tag:" + name.toLowerCase() };
-    }
-
-    noteNodes.forEach(function (note) {
-        var topic = topicGroup(note);
-        var tag = tagGroup(note);
-        var primary = order === "tag" ? tag : topic;
-
-        if (!groups.has(primary.key)) {
-            groups.set(primary.key, {
-                name: primary.node ? primary.node.label : primary.name,
-                node: primary.node,
-                key: primary.key,
-                children: []
-            });
+    function groupNotes(parent, notes, depth) {
+        if (depth === levels.length) {
+            parent.children = notes.map(note => ({
+                name: note.label, node: note, key: parent.key + "/note:" + note.id
+            })).sort(byName);
+            return;
         }
-        var group = groups.get(primary.key);
-        group.children.push({
-            name: note.label,
-            node: note,
-            key: primary.key + "/note:" + note.id
+        var type = levels[depth];
+        var tag = type === "tag";
+        var groups = new Map();
+        notes.forEach(function (note) {
+            var name = tag ? (note.tags.length ? "#" + note.tags[0] : "Untagged")
+                : (note.topics[0] || "Uncategorized");
+            var key = parent.key + "/" + type + ":" + name.toLowerCase();
+            if (!groups.has(key)) {
+                var node = byId.get(tag ? name : topicNoteId(name));
+                var group = { name: node ? node.label : name, node: node, key: key };
+                groups.set(key, []);
+                parent.children.push(group);
+            }
+            groups.get(key).push(note);
         });
-    });
+        parent.children.sort(byName).forEach(function (group) {
+            group.children = [];
+            groupNotes(group, groups.get(group.key), depth + 1);
+        });
+    }
 
-    var forest = Array.from(groups.values())
-        .sort((a, b) => d3.ascending(a.name.toLowerCase(), b.name.toLowerCase()))
-        .map(function (group) {
-            group.children.sort((a, b) => d3.ascending(a.name.toLowerCase(), b.name.toLowerCase()));
-            return group;
-        });
-    var root = d3.hierarchy({ name: "Vault", key: "vault", children: forest });
+    groupNotes(root, nodes.filter(visibleNote), 0);
+    return d3.hierarchy(root);
+}
+
+function buildTreeHierarchy(order) {
+    var root = buildNoteHierarchy(visibleGroups(order).slice(0, 1));
     (root.children || []).forEach(function (branch) {
         if (!branch.children) return;
         branch._children = branch.children;

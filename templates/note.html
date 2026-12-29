@@ -113,7 +113,8 @@
             <div class="note-card-header">
                 <h1 class="page-title">{{ title }}</h1>
                 <div class="note-actions" role="group" aria-label="Note actions">
-                    <a class="action-button" href="{{ url_for('edit', note_id=note_id) }}">Edit</a>
+                    <a id="edit-note" class="action-button" href="{{ url_for('edit', note_id=note_id) }}"
+                       aria-keyshortcuts="e" title="Edit note (e)">Edit</a>
                     <form method="post" action="{{ url_for('delete_note', note_id=note_id) }}"
                         onsubmit="return confirm('Delete this note permanently?');">
                         <button class="action-button delete" type="submit">Delete</button>

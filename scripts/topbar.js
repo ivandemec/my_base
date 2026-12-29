@@ -14,13 +14,7 @@
     });
 
     document.addEventListener("keydown", function (event) {
-        if (event.defaultPrevented || event.isComposing || event.altKey || event.metaKey) return;
-        if (event.ctrlKey && !event.shiftKey && event.key.toLowerCase() === "n") {
-            event.preventDefault();
-            if (!event.repeat) newNote.click();
-            return;
-        }
-        if (event.ctrlKey) return;
+        if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
         if (event.key === "Escape" && (event.target === search || searchPanel.contains(event.target))) {
             event.preventDefault();
             search.value = "";
@@ -28,11 +22,19 @@
             search.blur();
             return;
         }
-        if (event.key !== "/" || event.target.isContentEditable ||
+        if (event.target.isContentEditable ||
             (event.target instanceof Element && event.target.matches("input, textarea, select"))) return;
-        event.preventDefault();
-        search.focus();
-        search.select();
+        const key = event.key.toLowerCase();
+        if (!event.shiftKey && (key === "n" || key === "e")) {
+            const action = key === "n" ? newNote : document.getElementById("edit-note");
+            if (!action) return;
+            event.preventDefault();
+            if (!event.repeat) action.click();
+        } else if (event.key === "/") {
+            event.preventDefault();
+            search.focus();
+            search.select();
+        }
     });
 
     function highlightedText(text, query) {

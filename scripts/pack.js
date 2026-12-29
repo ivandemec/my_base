@@ -12,27 +12,21 @@ function renderPack(order, visibleNotes, duration) {
     var top = document.getElementById("topbar").getBoundingClientRect().bottom;
     var packWidth = width;
     var packHeight = Math.max(320, height - top);
-    var groups = d3.nest()
+    var notes = nodes.filter(d => visibleNotes.has(d));
+    var leaf = item => ({ name: item.label, value: Math.max(1, item.link_count), node: item });
+    var children = order ? d3.nest()
         .key(d => packGroupKey(d, order, visibleNotes))
-        .entries(nodes.filter(d => visibleNotes.has(d)))
-        .sort((a, b) => d3.ascending(a.key.toLowerCase(), b.key.toLowerCase()));
-    var hierarchy = {
-        name: "Vault",
-        children: groups.map(group => ({
-            name: group.key,
-            children: group.values.map(item => ({
-                name: item.label,
-                value: Math.max(1, item.link_count),
-                node: item
-            }))
-        }))
-    };
+        .entries(notes)
+        .sort((a, b) => d3.ascending(a.key.toLowerCase(), b.key.toLowerCase()))
+        .map(group => ({ name: group.key, children: group.values.map(leaf) }))
+        : notes.map(leaf);
+    var hierarchy = { name: "Vault", children: children };
     var root = d3.pack().size([packWidth, packHeight]).padding(4)(
         d3.hierarchy(hierarchy).sum(d => d.value || 0).sort((a, b) => b.value - a.value));
     var descendants = root.descendants().filter(d => d.depth > 0);
 
     function key(d) {
-        return d.depth === 1 ? "group:" + d.data.name : "note:" + d.data.node.id;
+        return d.data.node ? "note:" + d.data.node.id : "group:" + d.data.name;
     }
 
     function move(selection) {
@@ -44,12 +38,12 @@ function renderPack(order, visibleNotes, duration) {
     var circles = packLayer.selectAll("circle")
         .data(descendants, key)
         .join(enter => enter.insert("circle", "text")
-            .attr("class", d => d.depth === 1 ? "pack-group" : "pack-node")
+            .attr("class", d => d.data.node ? "pack-node" : "pack-group")
             .attr("cx", d => d.x).attr("cy", d => d.y).attr("r", 0));
     move(circles).attr("cx", d => d.x).attr("cy", d => d.y).attr("r", d => d.r);
 
     var query = document.getElementById("search").value.trim().toLowerCase();
-    packLeaf = circles.filter(d => d.depth === 2)
+    packLeaf = circles.filter(d => d.data.node)
         .attr("fill", d => nodeColor(d.data.node))
         .attr("opacity", d => !query || d.data.name.toLowerCase().includes(query) ? 1 : 0.12)
         .on("mouseover", function (d) { nodeOver.call(this, d.data.node); })
@@ -57,15 +51,15 @@ function renderPack(order, visibleNotes, duration) {
         .on("mouseout", function (d) { nodeOut.call(this, d.data.node); })
         .on("click", function (d) { nodeClick(d.data.node); });
 
-    var labelY = d => d.depth === 1 ? d.y - d.r + 15 : d.y + 4;
+    var labelY = d => d.data.node ? d.y + 4 : d.y - d.r + 15;
     var labels = packLayer.selectAll("text")
-        .data(descendants.filter(d => d.r > (d.depth === 1 ? 32 : 13)), key)
+        .data(descendants.filter(d => d.r > (d.data.node ? 13 : 32)), key)
         .join(enter => enter.append("text")
-            .attr("class", d => d.depth === 1 ? "pack-label" : "pack-note-label")
+            .attr("class", d => d.data.node ? "pack-note-label" : "pack-label")
             .attr("x", d => d.x).attr("y", labelY))
-        .style("font-size", d => d.depth === 1 ? null : Math.min(12, Math.max(8, d.r / 3)) + "px")
+        .style("font-size", d => d.data.node ? Math.min(12, Math.max(8, d.r / 3)) + "px" : null)
         .text(d => {
-            var limit = Math.max(3, Math.floor(d.depth === 1 ? (d.r * 2 - 12) / 7 : d.r / 4));
+            var limit = Math.max(3, Math.floor(d.data.node ? d.r / 4 : (d.r * 2 - 12) / 7));
             return d.data.name.length > limit ? d.data.name.slice(0, limit - 1) + "…" : d.data.name;
         });
     move(labels).attr("x", d => d.x).attr("y", labelY);

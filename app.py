@@ -310,8 +310,9 @@ VAULT = {}
 def load_vault():
     notes, links, note_tags = parse_vault(VAULT_DIR)
     color_groups, show_tags = get_obsidian_colors(VAULT_DIR)
-    nodes, edges = generate_graph_data(
-        notes, links, note_tags, color_groups, show_tags)
+    # The toolbar can reveal tags even when the vault hides them by default.
+    nodes, edges = generate_graph_data(notes, links, note_tags, color_groups)
+    VAULT['show_tags'] = show_tags
     VAULT['notes'] = notes
     VAULT['nodes'] = nodes
     VAULT['edges'] = edges
@@ -358,16 +359,23 @@ def related_notes(key):
 
 def local_graph_data(key):
     """Return the note and its directly connected graph nodes and edges."""
+    def local_copy(node):
+        result = node.copy()
+        if not VAULT['show_tags']:
+            result['link_count'] -= len(node['tags'])
+        return result
+
     if key.startswith('#'):
         tag = key[1:].casefold()
         note_ids = {
             note_id for note_id, tags in VAULT['note_tags'].items()
             if any(note_tag.casefold() == tag for note_tag in tags)
         }
-        nodes = [node.copy() for node in VAULT['nodes']
+        nodes = [local_copy(node) for node in VAULT['nodes']
                  if node['id'] in note_ids]
         tag_node = next(
-            (node.copy() for node in VAULT['nodes'] if node['id'] == key),
+            (node.copy() for node in VAULT['nodes']
+             if VAULT['show_tags'] and node['id'] == key),
             {
                 'id': key,
                 'label': key,
@@ -382,11 +390,12 @@ def local_graph_data(key):
         return nodes, edges
 
     edges = [edge.copy() for edge in VAULT['edges']
-             if edge['source'] == key or edge['target'] == key]
+             if (edge['source'] == key or edge['target'] == key)
+             and (VAULT['show_tags'] or not edge['target'].startswith('#'))]
     node_ids = {key}
     for edge in edges:
         node_ids.update((edge['source'], edge['target']))
-    nodes = [node.copy() for node in VAULT['nodes']
+    nodes = [local_copy(node) for node in VAULT['nodes']
              if node['id'] in node_ids]
     return nodes, edges
 
@@ -605,6 +614,7 @@ def index():
         'graph.html',
         nodes=VAULT['nodes'],
         links=VAULT['edges'],
+        show_tags=VAULT['show_tags'],
         color_groups=VAULT['color_groups'],
         vault_dir=VAULT_DIR,
     )

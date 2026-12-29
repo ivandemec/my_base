@@ -1,56 +1,5 @@
 function buildRadialHierarchy(order) {
-    var noteNodes = nodes.filter(d => d.type === "note");
-    var byId = new Map(nodes.map(d => [d.id, d]));
-    var branches = new Map();
-
-    function topicOf(note) {
-        var name = note.topics.length ? note.topics[0] : "Uncategorized";
-        var topicNode = byId.get(name.toLowerCase().replace(/\.md$/i, "") + ".md");
-        return {
-            name: topicNode ? topicNode.label : name,
-            node: topicNode,
-            key: "topic:" + name.toLowerCase()
-        };
-    }
-
-    function tagOf(note) {
-        var name = note.tags.length ? "#" + note.tags[0] : "Untagged";
-        return { name: name, node: byId.get(name), key: "tag:" + name.toLowerCase() };
-    }
-
-    noteNodes.forEach(function (note) {
-        var topic = topicOf(note);
-        var tag = tagOf(note);
-        var outer = order === "tag" ? tag : topic;
-        var inner = order === "tag" ? topic : tag;
-
-        if (!branches.has(outer.key)) {
-            branches.set(outer.key, {
-                name: outer.name, node: outer.node, key: outer.key, groups: new Map()
-            });
-        }
-        var branch = branches.get(outer.key);
-        var innerKey = outer.key + "/" + inner.key;
-        if (!branch.groups.has(innerKey)) {
-            branch.groups.set(innerKey, {
-                name: inner.name, node: inner.node, key: innerKey, children: []
-            });
-        }
-        branch.groups.get(innerKey).children.push({
-            name: note.label,
-            node: note,
-            key: innerKey + "/note:" + note.id
-        });
-    });
-
-    var byName = (a, b) => d3.ascending(a.name.toLowerCase(), b.name.toLowerCase());
-    var tree = Array.from(branches.values()).sort(byName).map(function (branch) {
-        var groups = Array.from(branch.groups.values()).sort(byName);
-        groups.forEach(function (group) { group.children.sort(byName); });
-        return { name: branch.name, node: branch.node, key: branch.key, children: groups };
-    });
-
-    return d3.hierarchy({ name: "Vault", key: "vault", children: tree });
+    return buildNoteHierarchy(visibleGroups(order));
 }
 
 // Every label reads outward; inner labels would otherwise overshoot and collide at the centre.

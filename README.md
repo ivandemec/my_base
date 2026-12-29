@@ -42,6 +42,11 @@ A Flask app that serves your vault as a browsable wiki:
   topic or tag to highlight its related notes in the graph. In
   the two force-directed layouts, it also shows graph force sliders. Use the
   **Toolbar** button to hide or reopen it.
+  Use **Topics** and **Tags** to show or hide each category and its connections.
+  Hiding topics removes notes referenced by the `Topics` property, not the notes
+  that reference them. Grouped layouts use the remaining category, or show
+  ungrouped notes when both are off. Treemap only shows notes, so only the
+  **Topics** toggle applies. Choices are saved per vault in your browser.
 - In **Force-directed**, **Disjoint force-directed** and **Circle packing**, the
   **Timeline** starts at the full vault. Press **Play** to reveal notes oldest first, change **Speed**
   during playback, or drag the slider to pause and inspect a step. Each step adds
@@ -64,11 +69,14 @@ python app.py
 
 Then open http://127.0.0.1:5000 in your browser.
 
-Press `/` outside a text field or editor to search note titles and text. Press
-`Esc` in search to clear the query and close the results. Press `Ctrl+N` for
-**New note** or use the button if your browser reserves that shortcut for a new
-window. In the editor, new notes and search results open in a separate tab so
-your draft stays open.
+Outside a text field or editor, press `n` for **New note** or `/` to search
+note titles and text. When viewing a note, press `e` to edit it.
+Press `Esc` in search to clear the query and close the
+results. In the editor, new notes and search results open in a separate tab
+so your draft stays open.
+
+When creating or editing a note, press `Ctrl+Enter` to save or `Esc` to
+cancel without saving. If a suggestion menu is open, `Esc` dismisses it first.
 
 By default the app serves the `Random thoughts` folder in the project root.
 Click **Open vault** in the graph toolbar and choose another directory in the
