@@ -39,8 +39,12 @@ A Flask app that serves your vault as a browsable wiki:
   The layout is inspired by [Matteo Abrate's tangled tree](https://observablehq.com/@nitaku/tangled-tree-visualization-ii).
 - The **Toolbar** sidebar opens by default with topic and tag color pickers. Type
   in **Filter topics and tags** to narrow both lists as you type. Hover over a
-  topic or tag to highlight its related notes in the graph. In
-  the two force-directed layouts, it also shows graph force sliders. Use the
+  topic or tag to highlight its related notes in the graph. Click names to keep
+  several groups highlighted together. Click a selected name again to deselect it.
+  **Reset graph** clears selections, pinned branches, search and filters, stops
+  playback, and restores the current layout's initial view and full timeline.
+  Saved colors and preferences are unchanged. In the two force-directed layouts,
+  the toolbar also shows graph force sliders. Use the
   **Toolbar** button to hide or reopen it.
   Use **Topics** and **Tags** to show or hide each category and its connections.
   Hiding topics removes notes referenced by the `Topics` property, not the notes

@@ -42,14 +42,13 @@ function renderPack(order, visibleNotes, duration) {
             .attr("cx", d => d.x).attr("cy", d => d.y).attr("r", 0));
     move(circles).attr("cx", d => d.x).attr("cy", d => d.y).attr("r", d => d.r);
 
-    var query = document.getElementById("search").value.trim().toLowerCase();
     packLeaf = circles.filter(d => d.data.node)
         .attr("fill", d => nodeColor(d.data.node))
-        .attr("opacity", d => !query || d.data.name.toLowerCase().includes(query) ? 1 : 0.12)
         .on("mouseover", function (d) { nodeOver.call(this, d.data.node); })
         .on("mousemove", nodeMove)
         .on("mouseout", function (d) { nodeOut.call(this, d.data.node); })
         .on("click", function (d) { nodeClick(d.data.node); });
+    applySearchHighlight();
 
     var labelY = d => d.data.node ? d.y + 4 : d.y - d.r + 15;
     var labels = packLayer.selectAll("text")

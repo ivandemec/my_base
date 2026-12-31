@@ -24,7 +24,6 @@ function renderTreemap(tiling) {
                 .sort((a, b) => b.value - a.value)
         );
     var leaves = root.leaves().filter(d => d.data.node);
-    var query = document.getElementById("search").value.trim().toLowerCase();
 
     treemapLayer.attr("transform", "translate(0," + top + ")").selectAll("*").remove();
     treemapLeaf = treemapLayer.selectAll("rect.treemap-node")
@@ -34,11 +33,11 @@ function renderTreemap(tiling) {
         .attr("width", d => Math.max(0, d.x1 - d.x0))
         .attr("height", d => Math.max(0, d.y1 - d.y0))
         .attr("fill", d => nodeColor(d.data.node))
-        .attr("opacity", d => !query || d.data.node.label.toLowerCase().includes(query) ? 1 : 0.12)
         .on("mouseover", function (d) { nodeOver.call(this, d.data.node); })
         .on("mousemove", nodeMove)
         .on("mouseout", function (d) { nodeOut.call(this, d.data.node); })
         .on("click", function (d) { nodeClick(d.data.node); });
+    applySearchHighlight();
 
     treemapLayer.selectAll("text.treemap-label")
         .data(leaves.filter(d => d.x1 - d.x0 > 38 && d.y1 - d.y0 > 18))

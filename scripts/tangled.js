@@ -110,8 +110,11 @@ function tangledColor(d) {
 
 let pinnedTangledKey = null;
 
-function highlightTangled(match) {
-    if (pinnedTangledKey !== null) match = d => d.key === pinnedTangledKey;
+function highlightTangled(match, groups) {
+    if (pinnedTangledKey !== null) {
+        const toolbarMatch = groups && match;
+        match = d => d.key === pinnedTangledKey || (toolbarMatch && toolbarMatch(d));
+    }
     const items = tangledLayer.selectAll(".tangled-node");
     const paths = tangledLayer.selectAll(".tangled-bundle");
     const notes = new Set();
@@ -122,7 +125,7 @@ function highlightTangled(match) {
         });
     }
     const lit = d => !match || (d.notes ? d.notes.some(note => notes.has(note)) : notes.has(d));
-    items.classed("pinned", d => d.key === pinnedTangledKey)
+    items.classed("pinned", d => d.key === pinnedTangledKey || groups?.has(d.key))
         .attr("opacity", d => lit(d) ? 1 : 0.12);
     paths.attr("opacity", d => lit(d) ? 1 : 0.06).each(function (d) {
         const active = match ? d.notes.filter(note => notes.has(note)) : d.notes;

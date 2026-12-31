@@ -90,10 +90,14 @@ function setupTimeline() {
         seek(position.valueAsNumber);
     });
 
-    return function syncTimeline() {
+    return function syncTimeline(reset = false) {
         syncNotes();
         panel.hidden = graphType !== "pack" && LAYOUT_TYPES.includes(graphType);
-        if (panel.hidden) pause();
+        if (panel.hidden || reset) pause();
+        if (reset) {
+            position.value = notes.length;
+            speed.value = "1";
+        }
         seek(panel.hidden ? notes.length : position.valueAsNumber);
     };
 }
